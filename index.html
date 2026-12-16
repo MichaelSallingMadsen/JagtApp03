@@ -50,8 +50,8 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Lucide Icons (UMD bundle så window.lucide er klar) -->
+  <script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js" crossorigin=""></script>
 
   <style>
     html, body {
@@ -85,6 +85,7 @@
     .leaflet-container {
       font-family: 'Inter', sans-serif !important;
       z-index: 10;
+      background-color: #102117;
     }
     .leaflet-popup-content-wrapper {
       border-radius: 14px !important;
@@ -129,41 +130,42 @@
 </head>
 <body class="h-[100dvh] flex flex-col overflow-hidden select-none sm:select-auto">
 
-  <!-- TOP NAVIGATION BAR -->
+  <!-- TOP NAVIGATION BAR (kompakt højde) -->
   <header class="bg-forest-900 text-white shadow-md z-40 shrink-0 border-b border-forest-800">
-    <div class="max-w-full mx-auto px-2 sm:px-5 h-14 sm:h-16 flex items-center justify-between gap-1 sm:gap-2">
+    <div class="max-w-full mx-auto px-2 sm:px-4 h-12 sm:h-13 flex items-center justify-between gap-1.5 sm:gap-2">
       <!-- Brand + Multi Consortium Selector + Multi Revir Selector -->
-      <div class="flex items-center gap-1 sm:gap-2.5 min-w-0">
-        <div class="flex items-center gap-2 shrink-0">
-          <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-amberhunt-500 flex items-center justify-center shadow-inner">
-            <i data-lucide="compass" class="w-4 h-4 sm:w-5 sm:h-5 text-white"></i>
+      <div class="flex items-center gap-1 sm:gap-2 min-w-0">
+        <div class="flex items-center gap-1.5 shrink-0">
+          <div class="w-7 h-7 rounded-lg bg-amberhunt-500 flex items-center justify-center shadow-inner">
+            <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9" />
+              <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
+            </svg>
           </div>
           <div class="hidden xl:block">
-            <h1 class="font-bold text-sm leading-tight tracking-tight">JagtKort & Journal</h1>
+            <h1 class="font-bold text-xs leading-tight tracking-tight">JagtKort & Journal</h1>
             <p class="text-[10px] text-forest-100/75">Konsortier & Revirlog</p>
           </div>
         </div>
 
         <!-- KONSORTIE MULTI-FANE / VÆLGER -->
         <div id="consortiumFilterWrapper" class="relative">
-          <div class="flex items-center gap-0.5 sm:gap-1 bg-amberhunt-600/25 border border-amberhunt-500/70 rounded-xl px-1.5 sm:px-2.5 py-1.5 min-w-0">
-            <button id="consortiumFilterBtn" type="button" class="flex items-center gap-1 text-white text-xs sm:text-sm font-bold focus:outline-none truncate max-w-[92px] sm:max-w-[185px] cursor-pointer" title="Vælg ét eller flere konsortier at vise">
-              <i data-lucide="shield" class="w-3.5 h-3.5 text-amberhunt-500 shrink-0"></i>
+          <div class="flex items-center gap-0.5 bg-amberhunt-600/25 border border-amberhunt-500/70 rounded-lg px-1.5 sm:px-2 py-1 min-w-0">
+            <button id="consortiumFilterBtn" type="button" class="flex items-center gap-1 text-white text-[11px] sm:text-xs font-bold focus:outline-none truncate max-w-[84px] sm:max-w-[165px] cursor-pointer" title="Vælg ét eller flere konsortier at vise">
+              <i data-lucide="shield" class="w-3 h-3 text-amberhunt-500 shrink-0"></i>
               <span id="consortiumFilterLabel" class="truncate">Konsortier</span>
-              <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-amberhunt-400 shrink-0"></i>
+              <i data-lucide="chevron-down" class="w-3 h-3 text-amberhunt-400 shrink-0"></i>
             </button>
-            <button id="openNewConsortiumBtn" type="button" class="admin-only ml-0.5 p-1 rounded-md hover:bg-forest-700 text-amberhunt-500 hover:text-white transition shrink-0" title="Opret nyt jagtkonsortie">
-              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-            </button>
-            <button id="deleteActiveConsortiumBtn" type="button" class="admin-only hidden p-1 rounded-md hover:bg-rose-800 text-rose-300 hover:text-white transition shrink-0" title="Slet aktivt jagtkonsortie">
-              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            <button id="openNewConsortiumBtn" type="button" class="admin-only ml-0.5 px-1 py-0.5 rounded hover:bg-forest-700 text-amberhunt-500 hover:text-white transition shrink-0 text-xs font-extrabold leading-none" title="Opret nyt jagtkonsortie">+</button>
+            <button id="deleteActiveConsortiumBtn" type="button" class="admin-only hidden p-0.5 rounded hover:bg-rose-800 text-rose-300 hover:text-white transition shrink-0" title="Slet aktivt jagtkonsortie">
+              <i data-lucide="trash-2" class="w-3 h-3"></i>
             </button>
           </div>
           <!-- Multi-Consortium Dropdown -->
-          <div id="consortiumFilterDropdown" class="hidden fixed sm:absolute left-2 sm:left-0 right-2 sm:right-auto top-15 sm:top-auto sm:mt-1.5 w-auto sm:w-72 bg-white text-forest-900 rounded-2xl shadow-2xl border border-forest-200 z-50 overflow-hidden">
-            <div class="px-3.5 py-2.5 bg-forest-50 border-b border-forest-100 flex items-center justify-between">
+          <div id="consortiumFilterDropdown" class="hidden fixed sm:absolute left-2 sm:left-0 right-2 sm:right-auto top-13 sm:top-auto sm:mt-1.5 w-auto sm:w-72 bg-white text-forest-900 rounded-2xl shadow-2xl border border-forest-200 z-50 overflow-hidden">
+            <div class="px-3.5 py-2 bg-forest-50 border-b border-forest-100 flex items-center justify-between">
               <span class="text-[11px] font-bold uppercase tracking-wider text-forest-800">Vis konsortier</span>
-              <div class="flex items-center gap-2.5">
+              <div class="flex items-center gap-2">
                 <button type="button" id="selectAllConsortiaBtn" class="text-[11px] font-semibold text-amberhunt-600 hover:underline">Alle</button>
                 <span class="text-forest-300">|</span>
                 <button type="button" id="clearAllConsortiaBtn" class="text-[11px] font-semibold text-forest-600 hover:underline">Ingen</button>
@@ -179,16 +181,16 @@
 
         <!-- REVIR / OMRÅDE MULTI-VÆLGER -->
         <div id="revirFilterWrapper" class="relative">
-          <button id="revirFilterBtn" type="button" class="flex items-center gap-1 bg-forest-800/90 border border-forest-700 rounded-xl px-2 sm:px-2.5 py-1.5 text-white text-xs sm:text-sm font-semibold focus:outline-none truncate max-w-[92px] sm:max-w-[185px] cursor-pointer" title="Klik jagtområder til og fra">
-            <i data-lucide="map-pin" class="w-3.5 h-3.5 text-emerald-400 shrink-0"></i>
+          <button id="revirFilterBtn" type="button" class="flex items-center gap-1 bg-forest-800/90 border border-forest-700 rounded-lg px-1.5 sm:px-2 py-1 text-white text-[11px] sm:text-xs font-semibold focus:outline-none truncate max-w-[84px] sm:max-w-[165px] cursor-pointer" title="Klik jagtområder til og fra">
+            <i data-lucide="map-pin" class="w-3 h-3 text-emerald-400 shrink-0"></i>
             <span id="revirFilterLabel" class="truncate">Områder</span>
-            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-forest-300 shrink-0"></i>
+            <i data-lucide="chevron-down" class="w-3 h-3 text-forest-300 shrink-0"></i>
           </button>
           <!-- Multi-Revir Dropdown -->
-          <div id="revirFilterDropdown" class="hidden fixed sm:absolute left-2 sm:left-0 right-2 sm:right-auto top-15 sm:top-auto sm:mt-1.5 w-auto sm:w-72 bg-white text-forest-900 rounded-2xl shadow-2xl border border-forest-200 z-50 overflow-hidden">
-            <div class="px-3.5 py-2.5 bg-forest-50 border-b border-forest-100 flex items-center justify-between">
+          <div id="revirFilterDropdown" class="hidden fixed sm:absolute left-2 sm:left-0 right-2 sm:right-auto top-13 sm:top-auto sm:mt-1.5 w-auto sm:w-72 bg-white text-forest-900 rounded-2xl shadow-2xl border border-forest-200 z-50 overflow-hidden">
+            <div class="px-3.5 py-2 bg-forest-50 border-b border-forest-100 flex items-center justify-between">
               <span class="text-[11px] font-bold uppercase tracking-wider text-forest-800">Vis jagtområder</span>
-              <div class="flex items-center gap-2.5">
+              <div class="flex items-center gap-2">
                 <button type="button" id="selectAllRevirsBtn" class="text-[11px] font-semibold text-amberhunt-600 hover:underline">Alle</button>
                 <span class="text-forest-300">|</span>
                 <button type="button" id="clearAllRevirsBtn" class="text-[11px] font-semibold text-forest-600 hover:underline">Ingen</button>
@@ -203,30 +205,28 @@
         </div>
       </div>
 
-      <!-- Center & Right: Active User / Role Switcher & Primary Tabs -->
-      <div class="flex items-center gap-1 sm:gap-2 shrink-0">
-        <!-- Active User / Permission Simulator -->
-        <div class="hidden md:flex items-center gap-1.5 bg-forest-950/60 border border-forest-700/80 rounded-xl px-2.5 py-1.5">
-          <span class="text-[11px] text-forest-100/70">Bruger:</span>
-          <select id="activeMemberSwitcher" class="bg-transparent text-xs font-semibold text-amberhunt-500 focus:outline-none cursor-pointer max-w-[155px] truncate">
-            <!-- Populated dynamically -->
-          </select>
+      <!-- Center & Right: Role Switcher & Primary Tabs -->
+      <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+        <!-- Active User / Role Switcher -->
+        <div class="hidden md:flex items-center gap-1 bg-forest-950/60 border border-forest-700/80 rounded-lg px-2 py-1">
+          <span class="text-[11px] text-forest-100/70">Visning:</span>
+          <select id="activeMemberSwitcher" class="bg-transparent text-xs font-semibold text-amberhunt-500 focus:outline-none cursor-pointer max-w-[165px] truncate"></select>
         </div>
 
-        <!-- Mobile Active User Toggle -->
-        <button id="mobileRoleToggle" class="md:hidden flex items-center gap-1 bg-forest-800 border border-forest-700 rounded-xl px-1.5 py-1.5 text-[11px] font-medium max-w-[68px] truncate">
+        <!-- Mobile Role Toggle -->
+        <button id="mobileRoleToggle" type="button" class="md:hidden flex items-center gap-1 bg-forest-800 border border-forest-700 rounded-lg px-1.5 py-1 text-[11px] font-medium max-w-[74px] truncate" title="Skift rolle / bruger">
           <span id="mobileRoleDot" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
-          <span id="mobileRoleLabel" class="truncate">Dig</span>
+          <span id="mobileRoleLabel" class="truncate">Admin</span>
         </button>
 
-        <!-- Primary Tabs (Map / Journal / Access - tryk igen på aktiv fane for at vende tilbage til kortet) -->
-        <nav class="flex items-center bg-forest-950/60 p-1 rounded-xl border border-forest-800">
-          <button data-tab="map" class="tab-btn active-tab flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-forest-700 text-white shadow" title="Vis kort">
-            <i data-lucide="map" class="w-4 h-4"></i>
+        <!-- Primary Tabs (Map / Journal / Access) -->
+        <nav class="flex items-center bg-forest-950/60 p-0.5 rounded-lg border border-forest-800">
+          <button data-tab="map" class="tab-btn active-tab flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-md text-xs font-semibold transition bg-forest-700 text-white shadow" title="Vis kort">
+            <i data-lucide="map" class="w-3.5 h-3.5"></i>
             <span class="hidden sm:inline">Kort</span>
           </button>
-          <button data-tab="journal" class="tab-btn flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-forest-100/80 hover:text-white" title="Åbn/luk jagtjournal">
-            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <button data-tab="journal" class="tab-btn flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-md text-xs font-semibold transition text-forest-100/80 hover:text-white" title="Åbn/luk jagtjournal">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M8 3c0 2.5 1.5 4.5 3 5.5M16 3c0 2.5-1.5 4.5-3 5.5"/>
               <path d="M6 5c1 1.5 2.5 2 3.5 2M18 5c-1 1.5-2.5 2-3.5 2"/>
               <path d="M7.5 10.5L5 9.5l1.5 2.5M16.5 10.5L19 9.5l-1.5 2.5"/>
@@ -235,8 +235,8 @@
             <span class="hidden sm:inline">Journal</span>
             <span id="journalCountBadge" class="ml-0.5 px-1.5 py-0.2 text-[10px] rounded-full bg-amberhunt-600 text-white font-bold">0</span>
           </button>
-          <button data-tab="members" class="tab-btn flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-forest-100/80 hover:text-white" title="Åbn/luk konsortier & deling">
-            <i data-lucide="users" class="w-4 h-4"></i>
+          <button data-tab="members" class="tab-btn flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-md text-xs font-semibold transition text-forest-100/80 hover:text-white" title="Åbn/luk konsortier & deling">
+            <i data-lucide="users" class="w-3.5 h-3.5"></i>
             <span class="hidden sm:inline">Konsortier & Deling</span>
           </button>
         </nav>
@@ -245,10 +245,10 @@
   </header>
 
   <!-- PERMISSION / CONSORTIUM CONTEXT BANNER -->
-  <div id="readOnlyBanner" class="hidden bg-earth-700 text-white text-xs py-1.5 px-4 flex items-center justify-center gap-2 z-20 shrink-0">
+  <div id="readOnlyBanner" class="hidden bg-earth-700 text-white text-xs py-1 px-4 flex items-center justify-center gap-2 z-20 shrink-0">
     <i data-lucide="eye" class="w-3.5 h-3.5 text-amberhunt-500"></i>
     <span id="readOnlyBannerText">Du ser konsortiet som <strong>Gæstejæger (Kun visning)</strong>. Tegneværktøjer er låst.</span>
-    <button id="switchBackAdminBtn" class="underline font-semibold ml-1 hover:text-amberhunt-500">Skift tilbage til Dig (Admin)</button>
+    <button id="switchBackAdminBtn" class="underline font-semibold ml-1 hover:text-amberhunt-500">Skift tilbage til Admin</button>
   </div>
 
   <!-- MAIN WORKSPACE -->
@@ -270,17 +270,17 @@
       </div>
 
       <!-- WEATHER & SUN WIDGET -->
-      <section class="p-4 sm:p-5 border-b border-forest-100 bg-gradient-to-br from-forest-900 to-forest-800 text-white">
-        <div class="flex items-center justify-between gap-2 mb-3">
+      <section class="p-4 border-b border-forest-100 bg-gradient-to-br from-forest-900 to-forest-800 text-white">
+        <div class="flex items-center justify-between gap-2 mb-2.5">
           <div class="flex items-center gap-1.5">
             <i data-lucide="cloud-sun" class="w-4 h-4 text-amberhunt-500"></i>
             <h2 class="text-xs font-bold uppercase tracking-wider text-forest-100">Vejr & Skydetid</h2>
           </div>
-          <span id="weatherLocationTag" class="text-[11px] bg-forest-950/60 px-2.5 py-0.5 rounded-full text-forest-100/90 truncate max-w-[130px] sm:max-w-[150px]">Gribskov Nord</span>
+          <span id="weatherLocationTag" class="text-[11px] bg-forest-950/60 px-2.5 py-0.5 rounded-full text-forest-100/90 truncate max-w-[130px] sm:max-w-[150px]">Danmark</span>
         </div>
 
         <!-- Temp & Wind -->
-        <div class="grid grid-cols-2 gap-2.5 my-3">
+        <div class="grid grid-cols-2 gap-2 my-2.5">
           <div class="bg-forest-950/45 rounded-xl p-2.5 border border-forest-700/60">
             <div class="text-[11px] text-forest-100/70">Temperatur & Vejr</div>
             <div class="flex items-baseline gap-1.5 mt-0.5">
@@ -297,10 +297,10 @@
               <div class="text-lg font-bold mt-0.5"><span id="windSpeed">--</span> <span class="text-xs font-normal">m/s</span></div>
               <div id="windDirText" class="text-[11px] text-amberhunt-500 font-semibold mt-0.5">--</div>
             </div>
-            <div class="w-11 h-11 rounded-full border-2 border-forest-600 bg-forest-900 flex items-center justify-center relative shrink-0" title="Vindretning">
+            <div class="w-10 h-10 rounded-full border-2 border-forest-600 bg-forest-900 flex items-center justify-center relative shrink-0" title="Vindretning">
               <span class="absolute top-0.5 text-[8px] font-bold text-forest-100/60">N</span>
               <div id="windArrow" class="transition-transform duration-500" style="transform: rotate(0deg);">
-                <i data-lucide="navigation" class="w-5 h-5 text-amberhunt-500 fill-amberhunt-500"></i>
+                <i data-lucide="navigation" class="w-4 h-4 text-amberhunt-500 fill-amberhunt-500"></i>
               </div>
             </div>
           </div>
@@ -334,7 +334,7 @@
 
       <!-- LAYER VISIBILITY CONTROLS -->
       <section class="p-4 border-b border-forest-100 bg-white">
-        <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center justify-between mb-2.5">
           <h3 class="text-xs font-bold uppercase tracking-wider text-forest-800 flex items-center gap-1.5">
             <i data-lucide="layers" class="w-4 h-4 text-forest-700"></i>
             Kortlag & Visning
@@ -342,11 +342,11 @@
           <button id="toggleAllLayersBtn" class="text-[11px] font-semibold text-forest-600 hover:text-forest-900">Vis alle</button>
         </div>
 
-        <div class="space-y-2">
+        <div class="space-y-1.5">
           <label class="flex items-center justify-between p-2 rounded-xl bg-forest-50 hover:bg-forest-100/70 cursor-pointer transition">
             <div class="flex items-center gap-2.5">
               <span class="w-3.5 h-3.5 rounded-sm bg-pink-500/25 border-2 border-pink-500 inline-block"></span>
-              <span class="text-sm font-medium text-forest-900">Jagtområder (Hel streg)</span>
+              <span class="text-xs sm:text-sm font-medium text-forest-900">Jagtområder (Hel streg)</span>
             </div>
             <input type="checkbox" id="layerAreas" checked class="layer-toggle w-4 h-4 accent-forest-800 rounded cursor-pointer">
           </label>
@@ -354,7 +354,7 @@
           <label class="flex items-center justify-between p-2 rounded-xl bg-forest-50 hover:bg-forest-100/70 cursor-pointer transition">
             <div class="flex items-center gap-2.5">
               <span class="w-3.5 h-3.5 rounded-full bg-amberhunt-600 inline-block"></span>
-              <span class="text-sm font-medium text-forest-900">Jagttårne & Stiger</span>
+              <span class="text-xs sm:text-sm font-medium text-forest-900">Jagttårne & Stiger</span>
             </div>
             <div class="flex items-center gap-2">
               <span id="countTowers" class="text-xs font-semibold text-forest-700 bg-white px-1.5 py-0.5 rounded-md border border-forest-100">0</span>
@@ -365,7 +365,7 @@
           <label class="flex items-center justify-between p-2 rounded-xl bg-forest-50 hover:bg-forest-100/70 cursor-pointer transition">
             <div class="flex items-center gap-2.5">
               <span class="w-3.5 h-3.5 rounded-full bg-sky-600 inline-block"></span>
-              <span class="text-sm font-medium text-forest-900">Vildtkameraer</span>
+              <span class="text-xs sm:text-sm font-medium text-forest-900">Vildtkameraer</span>
             </div>
             <div class="flex items-center gap-2">
               <span id="countCameras" class="text-xs font-semibold text-forest-700 bg-white px-1.5 py-0.5 rounded-md border border-forest-100">0</span>
@@ -376,7 +376,7 @@
           <label class="flex items-center justify-between p-2 rounded-xl bg-forest-50 hover:bg-forest-100/70 cursor-pointer transition">
             <div class="flex items-center gap-2.5">
               <span class="w-4 border-t-2 border-dashed border-amber-600 inline-block"></span>
-              <span class="text-sm font-medium text-forest-900">Stier (Stiplet)</span>
+              <span class="text-xs sm:text-sm font-medium text-forest-900">Stier (Stiplet)</span>
             </div>
             <div class="flex items-center gap-2">
               <span id="countPaths" class="text-xs font-semibold text-forest-700 bg-white px-1.5 py-0.5 rounded-md border border-forest-100">0</span>
@@ -387,7 +387,7 @@
           <label class="flex items-center justify-between p-2 rounded-xl bg-forest-50 hover:bg-forest-100/70 cursor-pointer transition">
             <div class="flex items-center gap-2.5">
               <span class="w-3.5 h-3.5 rounded-full bg-rose-700 inline-block"></span>
-              <span class="text-sm font-medium text-forest-900">Jagtjournal (Hjort)</span>
+              <span class="text-xs sm:text-sm font-medium text-forest-900">Jagtjournal (Hjort)</span>
             </div>
             <div class="flex items-center gap-2">
               <span id="countJournalPins" class="text-xs font-semibold text-forest-700 bg-white px-1.5 py-0.5 rounded-md border border-forest-100">0</span>
@@ -397,23 +397,21 @@
         </div>
       </section>
 
-      <!-- SAVED REVIRS QUICK LIST (FILTERED BY VISIBLE CONSORTIA, TOGGLEABLE) -->
+      <!-- SAVED REVIRS QUICK LIST -->
       <section class="p-4 flex-1 bg-white">
         <div class="flex items-center justify-between mb-2.5">
           <div>
             <h3 class="text-xs font-bold uppercase tracking-wider text-forest-800 flex items-center gap-1.5">
               <i data-lucide="trees" class="w-4 h-4 text-forest-700"></i>
-              Områder i valgte konsortier
+              Områder & Konsortietilknytning
             </h3>
             <p id="sidebarConsortiumSubtitle" class="text-[11px] text-forest-600 mt-0.5">Vælg konsortier i toppen</p>
           </div>
           <button id="sidebarNewAreaBtn" class="admin-only text-xs font-semibold text-amberhunt-600 hover:text-amberhunt-500 flex items-center gap-0.5">
-            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Nyt
+            <span>+ Nyt</span>
           </button>
         </div>
-        <div id="revirListContainer" class="space-y-2">
-          <!-- Populated dynamically -->
-        </div>
+        <div id="revirListContainer" class="space-y-2"></div>
       </section>
     </aside>
 
@@ -423,11 +421,11 @@
       <!-- VIEW 1: INTERACTIVE MAP -->
       <div id="view-map" class="tab-view flex-1 flex flex-col relative w-full h-full min-h-0">
 
-        <!-- TOP DRAWING & PLACEMENT ACTION BAR (Always visible at top on mobile & desktop) -->
-        <div id="mapToolbar" class="admin-only bg-forest-900 px-2 sm:px-4 py-1.5 sm:py-2 border-b border-forest-800 shadow-sm z-30 shrink-0 flex items-center justify-start sm:justify-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar">
-          <button data-tool="tower" class="tool-btn flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl text-xs font-bold text-white bg-forest-800/90 hover:bg-forest-700 active:scale-95 border border-forest-700 transition shrink-0">
-            <span class="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-amberhunt-600 text-white flex items-center justify-center shrink-0">
-              <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <!-- TOP DRAWING & PLACEMENT ACTION BAR (kompakt højde + Vildt i journal på linje) -->
+        <div id="mapToolbar" class="admin-only bg-forest-900 px-2 sm:px-3 py-1 border-b border-forest-800 shadow-sm z-30 shrink-0 flex items-center justify-start sm:justify-center gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar">
+          <button data-tool="tower" class="tool-btn flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-bold text-white bg-forest-800/90 hover:bg-forest-700 active:scale-95 border border-forest-700 transition shrink-0">
+            <span class="w-4 h-4 rounded bg-amberhunt-600 text-white flex items-center justify-center shrink-0">
+              <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M7 4h10l-1 5H8L7 4z"/>
                 <path d="M8 9l-2 12M16 9l2 12M7.2 14h9.6M6.5 18h11"/>
               </svg>
@@ -435,31 +433,41 @@
             <span>+ Jagttårn</span>
           </button>
 
-          <button data-tool="camera" class="tool-btn flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl text-xs font-bold text-white bg-forest-800/90 hover:bg-forest-700 active:scale-95 border border-forest-700 transition shrink-0">
-            <span class="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-sky-600 text-white flex items-center justify-center shrink-0">
-              <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+          <button data-tool="camera" class="tool-btn flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-bold text-white bg-forest-800/90 hover:bg-forest-700 active:scale-95 border border-forest-700 transition shrink-0">
+            <span class="w-4 h-4 rounded bg-sky-600 text-white flex items-center justify-center shrink-0">
+              <i data-lucide="camera" class="w-2.5 h-2.5"></i>
             </span>
             <span>+ Vildtkamera</span>
           </button>
 
-          <button data-tool="path" class="tool-btn flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl text-xs font-bold text-white bg-forest-800/90 hover:bg-forest-700 active:scale-95 border border-forest-700 transition shrink-0">
-            <span class="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-amber-500 text-white flex items-center justify-center shrink-0">
-              <i data-lucide="route" class="w-3.5 h-3.5"></i>
+          <button data-tool="path" class="tool-btn flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-bold text-white bg-forest-800/90 hover:bg-forest-700 active:scale-95 border border-forest-700 transition shrink-0">
+            <span class="w-4 h-4 rounded bg-amber-500 text-white flex items-center justify-center shrink-0">
+              <i data-lucide="route" class="w-2.5 h-2.5"></i>
             </span>
             <span>Tegn Sti</span>
           </button>
 
-          <button data-tool="area" class="tool-btn flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl text-xs font-bold text-white bg-forest-800/90 hover:bg-forest-700 active:scale-95 border border-forest-700 transition shrink-0">
-            <span class="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-pink-600 text-white flex items-center justify-center shrink-0">
-              <i data-lucide="pentagon" class="w-3.5 h-3.5"></i>
+          <button data-tool="area" class="tool-btn flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-bold text-white bg-forest-800/90 hover:bg-forest-700 active:scale-95 border border-forest-700 transition shrink-0">
+            <span class="w-4 h-4 rounded bg-pink-600 text-white flex items-center justify-center shrink-0">
+              <i data-lucide="pentagon" class="w-2.5 h-2.5"></i>
             </span>
             <span>Oprids Område</span>
+          </button>
+
+          <button id="quickAddGameJournalBtn" type="button" class="flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-bold text-white bg-rose-800/90 hover:bg-rose-700 active:scale-95 border border-rose-600/80 transition shrink-0" title="Tilføj vildt til jagtjournalen">
+            <span class="w-4 h-4 rounded bg-rose-600 text-white flex items-center justify-center shrink-0">
+              <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M8 3c0 2.5 1.5 4.5 3 5.5M16 3c0 2.5-1.5 4.5-3 5.5"/>
+                <path d="M8.5 10.5h7l-1.2 6.5L12 20.5 9.7 17 8.5 10.5z"/>
+              </svg>
+            </span>
+            <span>+ Vildt i journal</span>
           </button>
         </div>
 
         <!-- MAP CANVAS WRAPPER -->
         <div class="flex-1 relative w-full h-full min-h-0">
-          <div id="map" class="w-full h-full bg-forest-950"></div>
+          <div id="map" class="w-full h-full"></div>
 
           <!-- Top-Left Controls -->
           <div id="mapTopLeftControls" class="absolute top-2.5 left-2.5 sm:top-3 sm:left-3 z-30 flex flex-col sm:flex-row items-stretch sm:items-start gap-2 max-w-[calc(100vw-88px)] sm:max-w-md">
@@ -524,13 +532,13 @@
                 </svg>
               </div>
               <div class="min-w-0 flex-1">
-                <h2 class="text-lg sm:text-2xl font-bold text-forest-900">Jagtjournal & Observationer</h2>
-                <p id="journalConsortiumHeader" class="text-xs sm:text-sm text-forest-700">Observationer for det aktive jagtkonsortie.</p>
+                <h2 class="text-lg sm:text-2xl font-bold text-forest-900">Jagtjournal & Vildtobservationer</h2>
+                <p id="journalConsortiumHeader" class="text-xs sm:text-sm text-forest-700">Observationer og nedlagt vildt for valgte områder.</p>
               </div>
             </div>
             <button id="openNewJournalModalBtn" class="admin-only inline-flex items-center justify-center gap-2 bg-forest-900 hover:bg-forest-800 text-white font-semibold px-4 py-2.5 rounded-xl shadow transition text-sm">
               <i data-lucide="plus-circle" class="w-4 h-4 text-amberhunt-500"></i>
-              Ny Journalpost
+              Tilføj vildt / journalpost
             </button>
           </div>
 
@@ -562,7 +570,7 @@
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h2 class="text-lg sm:text-2xl font-bold text-forest-900">Konsortier, Medlemsadgang & Live-synkronisering</h2>
-              <p class="text-xs sm:text-sm text-forest-700">Styr hvilke konsortier hvert medlem tilhører, og kobl en gratis sky-database på så alle i gruppen ser hinandens optegnelser live.</p>
+              <p class="text-xs sm:text-sm text-forest-700">Styr hvilke konsortier og jagtområder hver jagtkammerat tilhører, og kobl en sky-database på så alle ser ændringer live.</p>
             </div>
             <button id="copyShareLinkBtn" class="inline-flex items-center justify-center gap-2 bg-earth-700 hover:bg-earth-600 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl shadow transition shrink-0">
               <i data-lucide="share-2" class="w-4 h-4"></i>
@@ -578,24 +586,20 @@
                   <i data-lucide="shield" class="w-4 h-4 text-amberhunt-600"></i>
                   Dine Jagtkonsortier
                 </h3>
-                <p class="text-xs text-forest-600">Medlemmer ser udelukkende de konsortier, de er tildelt adgang til.</p>
+                <p class="text-xs text-forest-600">Medlemmer ser udelukkende de konsortier og jagtområder, de er tildelt adgang til.</p>
               </div>
-              <button type="button" id="membersCreateConsortiumBtn" class="admin-only inline-flex items-center gap-1.5 bg-forest-900 hover:bg-forest-800 text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition">
-                <i data-lucide="plus" class="w-3.5 h-3.5 text-amberhunt-500"></i>
-                Opret nyt konsortie
+              <button type="button" id="membersCreateConsortiumBtn" class="admin-only inline-flex items-center gap-1.5 bg-forest-900 hover:bg-forest-800 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition shrink-0">
+                <span>+ Opret nyt konsortie</span>
               </button>
             </div>
-
-            <div id="consortiumCardsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <!-- Populated dynamically -->
-            </div>
+            <div id="consortiumCardsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
           </div>
 
-          <!-- INVITE MEMBER WITH CONSORTIUM SELECTION -->
+          <!-- INVITE MEMBER WITH CONSORTIUM & REVIR SELECTION -->
           <div class="admin-only bg-white p-5 rounded-2xl border border-forest-100 shadow-sm">
             <h3 class="font-bold text-base text-forest-900 mb-3 flex items-center gap-2">
               <i data-lucide="user-plus" class="w-4 h-4 text-amberhunt-600"></i>
-              Invitér medlem & vælg konsortie-adgang
+              Invitér jagtkammerat til bestemt konsortie & område
             </h3>
             <form id="inviteMemberForm" class="space-y-4">
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -608,7 +612,7 @@
                   <input type="email" id="inviteEmail" required placeholder="anders@jagt.dk" class="w-full px-3 py-2 rounded-xl border border-forest-200 text-sm focus:outline-none focus:border-forest-700">
                 </div>
                 <div>
-                  <label class="block text-xs font-semibold text-forest-700 mb-1">Rettighedsniveau</label>
+                  <label class="block text-xs font-semibold text-forest-700 mb-1">Beføjelser / Rettigheder</label>
                   <select id="inviteRole" class="w-full px-3 py-2 rounded-xl border border-forest-200 text-sm bg-forest-50 font-medium focus:outline-none">
                     <option value="editor">Kan redigere & tegne</option>
                     <option value="viewer">Kun visning (Kigge med)</option>
@@ -617,16 +621,29 @@
               </div>
 
               <div>
-                <label class="block text-xs font-semibold text-forest-700 mb-1.5">Hvilke jagtkonsortier må medlemmet se?</label>
-                <div id="inviteConsortiumCheckboxes" class="flex flex-wrap gap-2">
-                  <!-- Populated dynamically -->
-                </div>
+                <label class="block text-xs font-semibold text-forest-700 mb-1.5">Vælg ét eller flere konsortier (du kan også tilføje flere konsortier senere)</label>
+                <div id="inviteConsortiumCheckboxes" class="flex flex-wrap gap-2"></div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-forest-700 mb-1.5">Vælg bestemt jagtområde (valgfrit – tom = alle områder i valgte konsortier)</label>
+                <div id="inviteRevirCheckboxes" class="flex flex-wrap gap-2"></div>
               </div>
 
               <div class="flex justify-end">
                 <button type="submit" class="bg-forest-900 hover:bg-forest-800 text-white font-semibold px-5 py-2 rounded-xl text-sm transition">
-                  Tilføj medlem til valgte konsortier
+                  Send invitation & gem adgang
                 </button>
+              </div>
+              <div id="lastInvitationBox" class="hidden p-3.5 rounded-xl bg-forest-50 border border-forest-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="text-xs text-forest-900">
+                  <div class="font-bold" id="lastInvitationTitle">Invitation klar til afsendelse</div>
+                  <div class="text-forest-600 mt-0.5" id="lastInvitationSub">Åbn mailklienten eller kopiér invitationsteksten.</div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <a id="lastInvitationMailtoLink" href="#" class="px-3 py-1.5 rounded-lg bg-amberhunt-600 hover:bg-amberhunt-500 text-white text-xs font-bold transition">Åbn i mail</a>
+                  <button type="button" id="copyInvitationTextBtn" class="px-3 py-1.5 rounded-lg bg-forest-900 hover:bg-forest-800 text-white text-xs font-semibold transition">Kopiér mailtekst</button>
+                </div>
               </div>
             </form>
           </div>
@@ -634,7 +651,7 @@
           <!-- MEMBERS LIST -->
           <div class="bg-white rounded-2xl border border-forest-100 shadow-sm overflow-hidden">
             <div class="px-5 py-3.5 bg-forest-50 border-b border-forest-100 flex items-center justify-between">
-              <span class="font-bold text-sm text-forest-900">Medlemmer og deres tildelte konsortier</span>
+              <span class="font-bold text-sm text-forest-900">Jagtkammerater – klik konsortier nedenfor for at tilføje eller fjerne løbende</span>
               <span id="memberCountLabel" class="text-xs font-semibold text-forest-700">0 medlemmer</span>
             </div>
             <div id="membersListContainer" class="divide-y divide-forest-100"></div>
@@ -655,8 +672,8 @@
               </span>
             </div>
             <p class="text-xs text-forest-100/85 leading-relaxed">
-              1. Læg <code class="bg-forest-950 px-1.5 py-0.5 rounded">index.html</code> gratis online på <strong>Netlify Drop</strong> (app.netlify.com/drop) eller <strong>GitHub Pages</strong> for at få et fast link.<br>
-              2. Opret et gratis projekt på <strong>Firebase Console</strong> (Firestore Database) og indsæt din <code class="bg-forest-950 px-1.5 py-0.5 rounded">firebaseConfig</code> herunder – så synkroniserer alle medlemmers optegnelser live på tværs af mobiler og computere!
+              1. Læg <code class="bg-forest-950 px-1.5 py-0.5 rounded">index.html</code> gratis online på <strong>Netlify Drop</strong> eller <strong>GitHub Pages</strong>.<br>
+              2. Opret et projekt på <strong>Firebase Console</strong> (Firestore Database) og indsæt din <code class="bg-forest-950 px-1.5 py-0.5 rounded">firebaseConfig</code> herunder – så synkroniserer alle medlemmers optegnelser live!
             </p>
             <div class="space-y-2">
               <textarea id="firebaseConfigInput" rows="3" placeholder='Indsæt dit Firebase JSON-objekt her, f.eks. {"apiKey":"...","authDomain":"...","projectId":"..."}' class="w-full p-2.5 rounded-xl bg-forest-950 border border-forest-700 text-xs font-mono text-emerald-300 placeholder-forest-600 focus:outline-none focus:border-amberhunt-500"></textarea>
@@ -724,6 +741,11 @@
           <input type="text" id="featureName" required placeholder="F.eks. Tårn 4 - Egekanten" class="w-full px-3.5 py-2 rounded-xl border border-forest-200 text-sm focus:outline-none focus:border-forest-800">
         </div>
 
+        <div id="featureConsortiumGroup" class="hidden">
+          <label class="block text-xs font-bold text-forest-800 mb-1">Tilknyt til konsortie (kan også vælges senere)</label>
+          <select id="featureConsortiumSelect" class="w-full px-3.5 py-2 rounded-xl border border-forest-200 text-sm bg-forest-50 font-medium focus:outline-none focus:border-forest-800"></select>
+        </div>
+
         <div id="featureColorGroup" class="hidden">
           <label class="block text-xs font-bold text-forest-800 mb-1.5">Farve på kortet</label>
           <div class="flex flex-wrap items-center gap-2">
@@ -775,7 +797,7 @@
             <path d="M7.5 10.5L5 9.5l1.5 2.5M16.5 10.5L19 9.5l-1.5 2.5"/>
             <path d="M8.5 10.5h7l-1.2 6.5L12 20.5 9.7 17 8.5 10.5z"/>
           </svg>
-          <span>Ny post i jagtjournalen</span>
+          <span>Tilføj vildt / post i jagtjournalen</span>
         </h3>
         <button type="button" class="close-modal text-forest-100 hover:text-white">
           <i data-lucide="x" class="w-5 h-5"></i>
@@ -827,7 +849,7 @@
 
         <div>
           <label class="block text-xs font-bold text-forest-800 mb-1">Beskrivelse & Vejrforhold *</label>
-          <textarea id="journalDescription" rows="3" required placeholder="Beskriv observationen, vindretning, antal dyr..." class="w-full px-3.5 py-2 rounded-xl border border-forest-200 text-sm focus:outline-none"></textarea>
+          <textarea id="journalDescription" rows="3" required placeholder="Beskriv vildtet/observationen, vindretning, antal dyr..." class="w-full px-3.5 py-2 rounded-xl border border-forest-200 text-sm focus:outline-none"></textarea>
         </div>
 
         <div>
@@ -859,6 +881,16 @@
     import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
+    function refreshIcons() {
+      try {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      } catch (e) {
+        console.warn('Lucide ikon-opdatering fejlede:', e);
+      }
+    }
+
     const DEFAULT_STATE = {
       activeConsortiumId: '',
       activeRevirId: '',
@@ -871,19 +903,18 @@
       paths: [],
       journal: [],
       members: [
-        { id: 'u-1', name: 'Dig (Ejer / Admin)', email: 'dig@jagtkort.dk', role: 'admin', consortiumIds: [] }
+        { id: 'u-1', name: 'Dig (Admin)', email: 'dig@jagtkort.dk', role: 'admin', consortiumIds: [], revirIds: [] }
       ]
     };
 
-    const LOCAL_STORAGE_KEY = 'jagtkort_state_clean_v2';
+    const LOCAL_STORAGE_KEY = 'jagtkort_state_clean_v3';
     const CUSTOM_FB_CONFIG_KEY = 'jagtkort_custom_firebase_config';
 
     function loadInitialLocalState() {
       try {
         const saved = localStorage.getItem(LOCAL_STORAGE_KEY);
         if (saved) {
-          const parsed = JSON.parse(saved);
-          return normalizeState(parsed);
+          return normalizeState(JSON.parse(saved));
         }
       } catch (e) {
         console.warn('Kunne ikke læse lokal cache:', e);
@@ -894,13 +925,16 @@
     function normalizeState(raw) {
       const merged = {
         ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
-        ...raw
+        ...(raw && typeof raw === 'object' ? raw : {})
       };
-      if (!Array.isArray(merged.consortia)) {
-        merged.consortia = [];
-      }
+      if (!Array.isArray(merged.consortia)) merged.consortia = [];
       const validConsIds = new Set(merged.consortia.map(c => c.id));
-      merged.revirs = (merged.revirs || []).filter(r => validConsIds.has(r.consortiumId));
+
+      // Tillad også områder uden tilknyttet konsortie (consortiumId = ''), så de kan tilknyttes et konsortie senere
+      merged.revirs = (Array.isArray(merged.revirs) ? merged.revirs : []).map(r => ({
+        ...r,
+        consortiumId: r.consortiumId && validConsIds.has(r.consortiumId) ? r.consortiumId : ''
+      }));
       const validRevirIds = new Set(merged.revirs.map(r => r.id));
 
       merged.visibleConsortiumIds = Array.isArray(merged.visibleConsortiumIds)
@@ -911,10 +945,13 @@
         ? merged.visibleRevirIds.filter(id => validRevirIds.has(id))
         : (merged.activeRevirId && validRevirIds.has(merged.activeRevirId) ? [merged.activeRevirId] : []);
 
-      merged.members = (merged.members || []).map(m => ({
+      merged.members = (Array.isArray(merged.members) ? merged.members : []).map(m => ({
         ...m,
         consortiumIds: Array.isArray(m.consortiumIds)
           ? m.consortiumIds.filter(cid => validConsIds.has(cid))
+          : [],
+        revirIds: Array.isArray(m.revirIds)
+          ? m.revirIds.filter(rid => validRevirIds.has(rid))
           : []
       }));
       if (merged.members.length === 0) {
@@ -933,15 +970,35 @@
       return appState.members.find(m => m.id === appState.activeMemberId) || appState.members[0];
     }
 
+    function isAdminUser() {
+      const m = getActiveMember();
+      return Boolean(m && m.role === 'admin');
+    }
+
     function canCurrentUserEdit() {
-      const member = getActiveMember();
-      return member && (member.role === 'admin' || member.role === 'editor');
+      const m = getActiveMember();
+      return Boolean(m && (m.role === 'admin' || m.role === 'editor'));
     }
 
     function getAllowedConsortiaForActiveUser() {
       const member = getActiveMember();
       if (!member || member.role === 'admin') return appState.consortia;
       return appState.consortia.filter(c => (member.consortiumIds || []).includes(c.id));
+    }
+
+    function getAllowedRevirsForActiveUser() {
+      const member = getActiveMember();
+      const allowedConsIds = new Set(getAllowedConsortiaForActiveUser().map(c => c.id));
+      // Admin må også se og tilknytte områder som endnu ikke er lagt i et konsortie ('')
+      const inAllowedCons = appState.revirs.filter(r =>
+        allowedConsIds.has(r.consortiumId) || (member && member.role === 'admin' && !r.consortiumId)
+      );
+      if (!member || member.role === 'admin') return inAllowedCons;
+      if (Array.isArray(member.revirIds) && member.revirIds.length > 0) {
+        const assignedSet = new Set(member.revirIds);
+        return inAllowedCons.filter(r => assignedSet.has(r.id));
+      }
+      return inAllowedCons;
     }
 
     function getVisibleConsortia() {
@@ -952,7 +1009,9 @@
 
     function getRevirsInVisibleConsortia() {
       const visibleConsIds = new Set(getVisibleConsortia().map(c => c.id));
-      return appState.revirs.filter(r => visibleConsIds.has(r.consortiumId));
+      return getAllowedRevirsForActiveUser().filter(r =>
+        visibleConsIds.has(r.consortiumId) || (isAdminUser() && !r.consortiumId)
+      );
     }
 
     function getVisibleRevirs() {
@@ -967,83 +1026,88 @@
 
       if (allowedConsortia.length === 0) {
         appState.activeConsortiumId = '';
-        appState.activeRevirId = '';
         appState.visibleConsortiumIds = [];
-        appState.visibleRevirIds = [];
-        return;
-      }
-
-      appState.visibleConsortiumIds = (appState.visibleConsortiumIds || []).filter(id => allowedConsIds.has(id));
-      if (!allowedConsIds.has(appState.activeConsortiumId)) {
-        appState.activeConsortiumId = appState.visibleConsortiumIds[0] || allowedConsortia[0].id;
+      } else {
+        appState.visibleConsortiumIds = (appState.visibleConsortiumIds || []).filter(id => allowedConsIds.has(id));
+        if (appState.visibleConsortiumIds.length === 0) {
+          appState.visibleConsortiumIds = allowedConsortia.map(c => c.id);
+        }
+        if (!allowedConsIds.has(appState.activeConsortiumId)) {
+          appState.activeConsortiumId = appState.visibleConsortiumIds[0] || allowedConsortia[0].id;
+        }
       }
 
       const candidateRevirs = getRevirsInVisibleConsortia();
       const candidateRevirIds = new Set(candidateRevirs.map(r => r.id));
       appState.visibleRevirIds = (appState.visibleRevirIds || []).filter(id => candidateRevirIds.has(id));
+      if (appState.visibleRevirIds.length === 0 && candidateRevirs.length > 0) {
+        appState.visibleRevirIds = candidateRevirs.map(r => r.id);
+      }
 
       if (!candidateRevirIds.has(appState.activeRevirId)) {
         appState.activeRevirId = appState.visibleRevirIds[0] || (candidateRevirs[0] ? candidateRevirs[0].id : '');
       }
     }
 
-    async function initStorage() {
+    function getFirebaseConfig() {
       try {
-        let fbConfigObj = null;
-        const customFbRaw = localStorage.getItem(CUSTOM_FB_CONFIG_KEY);
-        if (customFbRaw) {
-          fbConfigObj = JSON.parse(customFbRaw);
-          document.getElementById('firebaseConfigInput').value = customFbRaw;
-        } else if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-          fbConfigObj = JSON.parse(__firebase_config);
+        const custom = localStorage.getItem(CUSTOM_FB_CONFIG_KEY);
+        if (custom) return JSON.parse(custom);
+      } catch (e) {}
+      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+        try {
+          return JSON.parse(__firebase_config);
+        } catch (e) {}
+      }
+      return null;
+    }
+
+    async function initStorage() {
+      const config = getFirebaseConfig();
+      const inputEl = document.getElementById('firebaseConfigInput');
+      if (inputEl && localStorage.getItem(CUSTOM_FB_CONFIG_KEY)) {
+        inputEl.value = localStorage.getItem(CUSTOM_FB_CONFIG_KEY);
+      }
+
+      if (!config || !config.apiKey) {
+        updateCloudBadge(false);
+        return;
+      }
+
+      try {
+        const fbApp = initializeApp(config, 'jagtkort-sync-' + Date.now());
+        auth = getAuth(fbApp);
+        db = getFirestore(fbApp);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+        currentUser = auth.currentUser;
+        updateCloudBadge(true);
+
+        const stateDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'jagtkort_state');
+        const snap = await getDoc(stateDocRef);
+        if (snap.exists()) {
+          appState = normalizeState(snap.data());
+          renderAll();
+        } else {
+          await setDoc(stateDocRef, appState);
         }
 
-        if (fbConfigObj && fbConfigObj.apiKey && fbConfigObj.projectId) {
-          const fbAppName = customFbRaw ? 'custom-jagtkort-' + Date.now() : '[DEFAULT]';
-          const app = initializeApp(fbConfigObj, fbAppName);
-          db = getFirestore(app);
-          auth = getAuth(app);
-
-          if (!customFbRaw && typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-            await signInWithCustomToken(auth, __initial_auth_token);
-          } else {
-            await signInAnonymously(auth);
-          }
-          currentUser = auth.currentUser;
-
-          if (currentUser) {
-            const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'jagtkort_state', 'shared_revir');
-            const snap = await getDoc(docRef);
-            if (!snap.exists()) {
-              await setDoc(docRef, { payload: JSON.stringify(appState) });
+        onSnapshot(stateDocRef, (docSnap) => {
+          if (docSnap.exists()) {
+            const remoteData = normalizeState(docSnap.data());
+            const prevMember = appState.activeMemberId;
+            appState = remoteData;
+            if (prevMember && appState.members.some(m => m.id === prevMember)) {
+              appState.activeMemberId = prevMember;
             }
-            updateCloudBadge(true);
-            onSnapshot(docRef, (docSnap) => {
-              if (docSnap.exists() && docSnap.data().payload) {
-                try {
-                  const remote = normalizeState(JSON.parse(docSnap.data().payload));
-                  const localMemberId = appState.activeMemberId;
-                  const localConsId = appState.activeConsortiumId;
-                  const localRevirId = appState.activeRevirId;
-                  const localVisCons = appState.visibleConsortiumIds;
-                  const localVisRevirs = appState.visibleRevirIds;
-                  appState = {
-                    ...remote,
-                    activeMemberId: remote.members.some(m => m.id === localMemberId) ? localMemberId : remote.activeMemberId,
-                    activeConsortiumId: remote.consortia.some(c => c.id === localConsId) ? localConsId : remote.activeConsortiumId,
-                    activeRevirId: remote.revirs.some(r => r.id === localRevirId) ? localRevirId : remote.activeRevirId,
-                    visibleConsortiumIds: localVisCons.filter(id => remote.consortia.some(c => c.id === id)),
-                    visibleRevirIds: localVisRevirs.filter(id => remote.revirs.some(r => r.id === id))
-                  };
-                  localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appState));
-                  renderAll();
-                } catch (e) {
-                  console.error('Fejl ved læsning af skydata:', e);
-                }
-              }
-            });
+            localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appState));
+            renderAll();
           }
-        }
+        });
       } catch (err) {
         console.warn('Kører i lokal tilstand uden skyforbindelse:', err);
         updateCloudBadge(false);
@@ -1066,15 +1130,16 @@
       try {
         localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appState));
       } catch (e) {
-        console.warn('Kunne ikke gemme lokalt:', e);
+        console.warn('Lokal lagring fuld eller blokeret:', e);
       }
       renderAll();
+
       if (db && currentUser) {
         try {
-          const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'jagtkort_state', 'shared_revir');
-          await setDoc(docRef, { payload: JSON.stringify(appState), updatedAt: Date.now() });
-        } catch (err) {
-          console.error('Kunne ikke gemme i skyen:', err);
+          const stateDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'jagtkort_state');
+          await setDoc(stateDocRef, appState);
+        } catch (e) {
+          console.warn('Kunne ikke skrive til Firestore:', e);
         }
       }
     }
@@ -1106,10 +1171,26 @@
     const map = L.map('map', { zoomControl: false }).setView([56.15, 10.4], 7);
     L.control.zoom({ position: 'bottomright' }).addTo(map);
 
-    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+    const satLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
       maxZoom: 19,
       attribution: '&copy; Esri Satellit'
-    }).addTo(map);
+    });
+    const osmFallbackLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; OpenStreetMap'
+    });
+    let satTileErrors = 0;
+    satLayer.on('tileerror', () => {
+      satTileErrors++;
+      if (satTileErrors >= 3 && !map.hasLayer(osmFallbackLayer)) {
+        osmFallbackLayer.addTo(map);
+      }
+    });
+    satLayer.addTo(map);
+
+    setTimeout(() => {
+      map.invalidateSize();
+    }, 100);
 
     const layerGroups = {
       areas: L.layerGroup().addTo(map),
@@ -1221,7 +1302,7 @@
         `).join('');
         placeSearchResults.classList.remove('hidden');
         updateSearchOverlayState();
-        lucide.createIcons();
+        refreshIcons();
 
         placeSearchResults.querySelectorAll('[data-search-idx]').forEach(btn => {
           btn.addEventListener('click', () => goToSearchedPlace(results[Number(btn.dataset.searchIdx)]));
@@ -1295,13 +1376,9 @@
         showToast('Kun medlemmer med redigeringsret kan tegne på kortet.', 'error');
         return;
       }
-      if (!appState.activeConsortiumId) {
-        showToast('Opret først et jagtkonsortie med "+" i toppen.', 'info');
-        openConsortiumModal();
-        return;
-      }
-      if (tool !== 'area' && !appState.activeRevirId) {
-        showToast('Oprids først et jagtområde under et valgt konsortie.', 'info');
+      // Et område må gerne tegnes uden et valgt konsortie på forhånd og tilknyttes senere
+      if (tool !== 'area' && tool !== 'edit_area' && !appState.activeRevirId) {
+        showToast('Oprids eller vælg først et jagtområde på kortet.', 'info');
         return;
       }
       activeTool = tool;
@@ -1330,7 +1407,7 @@
       } else if (tool === 'camera') {
         instr.textContent = 'Klik på kortet hvor vildtkameraet er opsat';
       } else if (tool === 'journal_pin') {
-        instr.textContent = 'Klik på kortet for at vælge stedet til din journalpost';
+        instr.textContent = 'Klik på kortet for at vælge stedet til dit vildt / din journalpost';
       } else if (tool === 'move_marker') {
         const markerItem = appState.markers.find(m => m.id === targetId);
         if (!markerItem) return cancelDrawing();
@@ -1351,7 +1428,7 @@
         undoBtn.classList.remove('hidden');
         document.getElementById('drawPointCount').textContent = '0';
       } else if (tool === 'area') {
-        instr.textContent = 'Klik hjørnerne af jagtområdet (min. 3 punkter).';
+        instr.textContent = 'Klik hjørnerne af jagtområdet (min. 3 punkter). Kan tilknyttes konsortie nu eller senere.';
         finishBtn.classList.remove('hidden');
         undoBtn.classList.remove('hidden');
         document.getElementById('drawPointCount').textContent = '0';
@@ -1387,6 +1464,34 @@
       if (revirId) appState.activeRevirId = revirId;
       switchTab('map');
       startDrawing('edit_area', revirId || appState.activeRevirId);
+    };
+
+    window.changeRevirColor = async function(revirId, newColor) {
+      if (!canCurrentUserEdit()) return;
+      const revir = appState.revirs.find(r => r.id === revirId);
+      if (!revir) return;
+      revir.color = newColor;
+      await persistState();
+      showToast(`Farve opdateret for "${revir.name}".`, 'success');
+    };
+
+    window.assignRevirToConsortium = async function(revirId, consortiumId) {
+      if (!canCurrentUserEdit()) return;
+      const revir = appState.revirs.find(r => r.id === revirId);
+      if (!revir) return;
+      revir.consortiumId = consortiumId || '';
+      if (consortiumId) {
+        appState.activeConsortiumId = consortiumId;
+        if (!appState.visibleConsortiumIds.includes(consortiumId)) {
+          appState.visibleConsortiumIds.push(consortiumId);
+        }
+      }
+      if (!appState.visibleRevirIds.includes(revirId)) {
+        appState.visibleRevirIds.push(revirId);
+      }
+      const cons = appState.consortia.find(c => c.id === consortiumId);
+      await persistState();
+      showToast(cons ? `"${revir.name}" er nu tilknyttet ${cons.name}.` : `"${revir.name}" er uden konsortie.`, 'success');
     };
 
     function undoLastDrawPoint() {
@@ -1456,6 +1561,10 @@
       btn.addEventListener('click', () => startDrawing(btn.dataset.tool));
     });
 
+    document.getElementById('quickAddGameJournalBtn').addEventListener('click', () => {
+      openJournalModal(false);
+    });
+
     document.getElementById('sidebarNewAreaBtn').addEventListener('click', () => {
       switchTab('map');
       startDrawing('area');
@@ -1507,44 +1616,43 @@
             className: '',
             iconSize: [18, 18],
             iconAnchor: [9, 9],
-            html: `<div style="width:18px;height:18px;border-radius:9999px;background:#ffffff;border:3px solid ${pathColor};box-shadow:0 2px 6px rgba(0,0,0,0.45);cursor:grab;" title="Træk for at flytte (dobbeltklik for at fjerne)"></div>`
+            html: `<div style="width:18px;height:18px;border-radius:9999px;background:#ffffff;border:3px solid ${pathColor};box-shadow:0 2px 6px rgba(0,0,0,0.45);cursor:grab;"></div>`
           });
-          const handleMarker = L.marker(pt, { icon: handleIcon, draggable: true }).addTo(layerGroups.tempDraw);
-          handleMarker.on('drag', (ev) => {
-            const newPos = ev.target.getLatLng();
-            drawPoints[idx] = [newPos.lat, newPos.lng];
-            renderTempGeometryLite();
-          });
-          handleMarker.on('dragend', (ev) => {
-            const finalPos = ev.target.getLatLng();
-            drawPoints[idx] = [finalPos.lat, finalPos.lng];
+          const handle = L.marker(pt, { icon: handleIcon, draggable: true }).addTo(layerGroups.tempDraw);
+          handle.on('drag', (ev) => {
+            const pos = ev.target.getLatLng();
+            drawPoints[idx] = [pos.lat, pos.lng];
             renderTempGeometry();
           });
-          handleMarker.on('dblclick', (ev) => {
+          handle.on('dblclick', (ev) => {
             L.DomEvent.stopPropagation(ev);
-            if (drawPoints.length <= 2) return showToast('En sti skal have mindst 2 punkter.', 'error');
+            if (drawPoints.length <= 2) {
+              showToast('En sti skal have mindst 2 punkter.', 'error');
+              return;
+            }
             drawPoints.splice(idx, 1);
             renderTempGeometry();
           });
-
-          if (idx < drawPoints.length - 1) {
-            const nextPt = drawPoints[idx + 1];
-            const midPt = [(pt[0] + nextPt[0]) / 2, (pt[1] + nextPt[1]) / 2];
-            const addIcon = L.divIcon({
-              className: '',
-              iconSize: [16, 16],
-              iconAnchor: [8, 8],
-              html: `<div style="width:16px;height:16px;border-radius:9999px;background:${pathColor};color:#ffffff;font-weight:800;font-size:12px;line-height:14px;text-align:center;border:1.5px solid #ffffff;box-shadow:0 2px 5px rgba(0,0,0,0.4);cursor:pointer;" title="Klik for at indsætte punkt her">+</div>`
-            });
-            const midMarker = L.marker(midPt, { icon: addIcon }).addTo(layerGroups.tempDraw);
-            midMarker.on('click', (ev) => {
-              L.DomEvent.stopPropagation(ev);
-              drawPoints.splice(idx + 1, 0, midPt);
-              renderTempGeometry();
-              showToast('Nyt punkt indsat på stien!', 'info');
-            });
-          }
         });
+
+        for (let i = 0; i < drawPoints.length - 1; i++) {
+          const a = drawPoints[i];
+          const b = drawPoints[i + 1];
+          const midPt = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+          const midIcon = L.divIcon({
+            className: '',
+            iconSize: [18, 18],
+            iconAnchor: [9, 9],
+            html: `<div style="width:18px;height:18px;border-radius:9999px;background:${pathColor};color:#ffffff;border:2px solid #ffffff;font-size:13px;font-weight:800;line-height:14px;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,0.4);cursor:pointer;" title="Klik for at indsætte nyt punkt">+</div>`
+          });
+          const midMarker = L.marker(midPt, { icon: midIcon }).addTo(layerGroups.tempDraw);
+          midMarker.on('click', (ev) => {
+            L.DomEvent.stopPropagation(ev);
+            drawPoints.splice(i + 1, 0, midPt);
+            renderTempGeometry();
+            showToast('Nyt punkt indsat på stien.', 'info');
+          });
+        }
         return;
       }
 
@@ -1552,119 +1660,90 @@
         const editingRevir = appState.revirs.find(r => r.id === editingRevirId);
         const areaColor = (editingRevir && editingRevir.color) || '#ec4899';
         if (drawPoints.length >= 3) {
-          L.polygon(drawPoints, { color: areaColor, weight: 4, fillColor: areaColor, fillOpacity: 0.2, dashArray: null, interactive: false }).addTo(layerGroups.tempDraw);
+          L.polygon(drawPoints, { color: areaColor, weight: 3.5, fillColor: areaColor, fillOpacity: 0.22, interactive: false }).addTo(layerGroups.tempDraw);
         }
         drawPoints.forEach((pt, idx) => {
           const handleIcon = L.divIcon({
             className: '',
             iconSize: [18, 18],
             iconAnchor: [9, 9],
-            html: `<div style="width:18px;height:18px;border-radius:9999px;background:#ffffff;border:3px solid ${areaColor};box-shadow:0 2px 6px rgba(0,0,0,0.45);cursor:grab;" title="Træk hjørne (dobbeltklik for at slette punkt)"></div>`
+            html: `<div style="width:18px;height:18px;border-radius:9999px;background:#ffffff;border:3px solid ${areaColor};box-shadow:0 2px 6px rgba(0,0,0,0.45);cursor:grab;"></div>`
           });
-          const handleMarker = L.marker(pt, { icon: handleIcon, draggable: true }).addTo(layerGroups.tempDraw);
-          handleMarker.on('drag', (ev) => {
-            const newPos = ev.target.getLatLng();
-            drawPoints[idx] = [newPos.lat, newPos.lng];
-            renderTempGeometryLite();
-          });
-          handleMarker.on('dragend', (ev) => {
-            const finalPos = ev.target.getLatLng();
-            drawPoints[idx] = [finalPos.lat, finalPos.lng];
+          const handle = L.marker(pt, { icon: handleIcon, draggable: true }).addTo(layerGroups.tempDraw);
+          handle.on('drag', (ev) => {
+            const pos = ev.target.getLatLng();
+            drawPoints[idx] = [pos.lat, pos.lng];
             renderTempGeometry();
           });
-          handleMarker.on('dblclick', (ev) => {
+          handle.on('dblclick', (ev) => {
             L.DomEvent.stopPropagation(ev);
-            if (drawPoints.length <= 3) return showToast('Et jagtområde skal have mindst 3 punkter.', 'error');
+            if (drawPoints.length <= 3) {
+              showToast('Et jagtområde skal have mindst 3 hjørnepunkter.', 'error');
+              return;
+            }
             drawPoints.splice(idx, 1);
             renderTempGeometry();
-            showToast('Punkt fjernet fra området.', 'info');
           });
+        });
 
-          // Midpoint "+" handle between vertex idx and next vertex (including closing edge)
-          const nextIdx = (idx + 1) % drawPoints.length;
-          const nextPt = drawPoints[nextIdx];
-          const midPt = [(pt[0] + nextPt[0]) / 2, (pt[1] + nextPt[1]) / 2];
+        const n = drawPoints.length;
+        for (let i = 0; i < n; i++) {
+          const a = drawPoints[i];
+          const b = drawPoints[(i + 1) % n];
+          const midPt = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
           const midIcon = L.divIcon({
             className: '',
-            iconSize: [16, 16],
-            iconAnchor: [8, 8],
-            html: `<div style="width:16px;height:16px;border-radius:9999px;background:${areaColor};color:#ffffff;font-weight:800;font-size:12px;line-height:14px;text-align:center;border:1.5px solid #ffffff;box-shadow:0 2px 5px rgba(0,0,0,0.45);cursor:pointer;" title="Klik for at indsætte nyt punkt på linjen">+</div>`
+            iconSize: [18, 18],
+            iconAnchor: [9, 9],
+            html: `<div style="width:18px;height:18px;border-radius:9999px;background:${areaColor};color:#ffffff;border:2px solid #ffffff;font-size:13px;font-weight:800;line-height:14px;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,0.4);cursor:pointer;" title="Klik for at indsætte nyt punkt">+</div>`
           });
           const midMarker = L.marker(midPt, { icon: midIcon }).addTo(layerGroups.tempDraw);
           midMarker.on('click', (ev) => {
             L.DomEvent.stopPropagation(ev);
-            drawPoints.splice(idx + 1, 0, midPt);
+            drawPoints.splice(i + 1, 0, midPt);
             renderTempGeometry();
-            showToast('Nyt hjørnepunkt indsat! Træk det på plads.', 'info');
+            showToast('Nyt hjørnepunkt indsat – træk det ud på kortet.', 'info');
           });
-        });
+        }
         return;
       }
 
-      drawPoints.forEach((pt, idx) => {
-        const isLast = idx === drawPoints.length - 1;
-        L.circleMarker(pt, {
-          radius: isLast ? 6.5 : 5,
-          color: '#ffffff',
-          weight: 2,
-          fillColor: activeTool === 'area' ? '#ec4899' : '#E07F2B',
-          fillOpacity: 1
-        }).addTo(layerGroups.tempDraw);
-      });
-
       if (activeTool === 'path' && drawPoints.length >= 2) {
-        L.polyline(drawPoints, { color: '#E07F2B', weight: 4.5, dashArray: '10, 8' }).addTo(layerGroups.tempDraw);
+        L.polyline(drawPoints, { color: '#E07F2B', weight: 4, dashArray: '8, 8', interactive: false }).addTo(layerGroups.tempDraw);
       } else if (activeTool === 'area' && drawPoints.length >= 2) {
-        L.polygon(drawPoints, { color: '#ec4899', weight: 3.5, fillColor: '#ec4899', fillOpacity: 0.2, dashArray: null }).addTo(layerGroups.tempDraw);
-      }
-    }
-
-    function renderTempGeometryLite() {
-      layerGroups.tempDraw.eachLayer((lyr) => {
-        if (lyr instanceof L.Polygon) {
-          lyr.setLatLngs(drawPoints);
-        } else if (lyr instanceof L.Polyline && !(lyr instanceof L.Polygon)) {
-          lyr.setLatLngs(drawPoints);
+        if (drawPoints.length >= 3) {
+          L.polygon(drawPoints, { color: '#ec4899', weight: 3, fillColor: '#ec4899', fillOpacity: 0.2, interactive: false }).addTo(layerGroups.tempDraw);
+        } else {
+          L.polyline(drawPoints, { color: '#ec4899', weight: 3, interactive: false }).addTo(layerGroups.tempDraw);
         }
+      }
+      drawPoints.forEach(pt => {
+        L.circleMarker(pt, { radius: 5, color: '#ffffff', weight: 2, fillColor: '#1B3626', fillOpacity: 1, interactive: false }).addTo(layerGroups.tempDraw);
       });
     }
 
     document.getElementById('finishDrawingBtn').addEventListener('click', () => {
-      if (activeTool === 'path' && drawPoints.length < 2) return showToast('Tegn mindst 2 punkter for en sti.', 'error');
-      if (activeTool === 'area' && drawPoints.length < 3) return showToast('Tegn mindst 3 hjørnepunkter for et jagtområde.', 'error');
-      const finishedTool = activeTool;
-      const savedPoints = [...drawPoints];
-      cancelDrawing();
-      pendingCoords = savedPoints;
-      openFeatureModal(finishedTool);
+      if (activeTool === 'path') {
+        if (drawPoints.length < 2) return showToast('Klik mindst 2 punkter for at tegne en sti.', 'error');
+        pendingCoords = [...drawPoints];
+        cancelDrawing();
+        openFeatureModal('path');
+      } else if (activeTool === 'area') {
+        if (drawPoints.length < 3) return showToast('Klik mindst 3 punkter for at opridse et jagtområde.', 'error');
+        pendingCoords = [...drawPoints];
+        cancelDrawing();
+        openFeatureModal('area');
+      }
     });
 
-    function compressImageFile(file, maxWidth = 800, quality = 0.72) {
-      return new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.onload = (event) => {
-          const img = new Image();
-          img.onload = () => {
-            const canvas = document.createElement('canvas');
-            let width = img.width;
-            let height = img.height;
-            if (width > maxWidth) {
-              height = Math.round((height * maxWidth) / width);
-              width = maxWidth;
-            }
-            canvas.width = width;
-            canvas.height = height;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, width, height);
-            resolve(canvas.toDataURL('image/jpeg', quality));
-          };
-          img.src = event.target.result;
-        };
-        reader.readAsDataURL(file);
-      });
-    }
-
     let currentFeaturePhotoData = '';
+
+    document.querySelectorAll('.color-preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const c = btn.dataset.colorPreset;
+        document.getElementById('featureColor').value = c;
+      });
+    });
 
     function openFeatureModal(type) {
       document.getElementById('featureType').value = type;
@@ -1672,42 +1751,74 @@
       document.getElementById('featureNotes').value = '';
       currentFeaturePhotoData = '';
       document.getElementById('featurePhotoPreview').classList.add('hidden');
-      document.getElementById('featurePhotoLabel').textContent = 'Vælg foto af tårn eller kamera';
+      document.getElementById('featurePhotoInput').value = '';
 
-      const titleMap = {
-        tower: 'Placér Jagttårn / Stige',
-        camera: 'Placér Vildtkamera',
-        path: 'Gem Sti / Spor',
-        area: 'Gem Nyt Jagtområde i konsortiet'
-      };
-      document.querySelector('#featureModalTitle span').textContent = titleMap[type] || 'Nyt element';
+      const titleEl = document.getElementById('featureModalTitle').querySelector('span');
+      const consGroup = document.getElementById('featureConsortiumGroup');
+      const consSelect = document.getElementById('featureConsortiumSelect');
+      const colorGroup = document.getElementById('featureColorGroup');
+      const photoGroup = document.getElementById('featurePhotoGroup');
 
-      if (type === 'path' || type === 'area') {
-        document.getElementById('featureColorGroup').classList.remove('hidden');
-        document.getElementById('featurePhotoGroup').classList.add('hidden');
-        document.getElementById('featureColor').value = type === 'area' ? '#ec4899' : '#E07F2B';
+      if (type === 'area') {
+        const allowedCons = getAllowedConsortiaForActiveUser();
+        consSelect.innerHTML = `<option value="">Intet konsortie endnu (tilknyt senere)</option>` + allowedCons.map(c =>
+          `<option value="${c.id}" ${c.id === appState.activeConsortiumId ? 'selected' : ''}>${escapeHtml(c.name)}</option>`
+        ).join('');
+        consGroup.classList.remove('hidden');
       } else {
-        document.getElementById('featureColorGroup').classList.add('hidden');
-        document.getElementById('featurePhotoGroup').classList.remove('hidden');
+        consGroup.classList.add('hidden');
       }
+
+      if (type === 'tower') {
+        titleEl.textContent = 'Nyt jagttårn / stige';
+        colorGroup.classList.add('hidden');
+        photoGroup.classList.remove('hidden');
+        document.getElementById('featurePhotoLabel').textContent = 'Vælg foto af jagttårnet';
+      } else if (type === 'camera') {
+        titleEl.textContent = 'Nyt vildtkamera';
+        colorGroup.classList.add('hidden');
+        photoGroup.classList.remove('hidden');
+        document.getElementById('featurePhotoLabel').textContent = 'Vælg foto af vildtkameraet';
+      } else if (type === 'path') {
+        titleEl.textContent = 'Gem ny sti';
+        colorGroup.classList.remove('hidden');
+        document.getElementById('featureColor').value = '#E07F2B';
+        photoGroup.classList.add('hidden');
+      } else if (type === 'area') {
+        titleEl.textContent = 'Gem opridset jagtområde';
+        colorGroup.classList.remove('hidden');
+        document.getElementById('featureColor').value = '#ec4899';
+        photoGroup.classList.add('hidden');
+      }
+
       document.getElementById('featureModal').classList.remove('hidden');
+      refreshIcons();
     }
 
-    document.querySelectorAll('.color-preset-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.getElementById('featureColor').value = btn.dataset.colorPreset;
+    function compressImageFile(file, maxWidth = 800, quality = 0.72) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            let w = img.width;
+            let h = img.height;
+            if (w > maxWidth) {
+              h = Math.round((h * maxWidth) / w);
+              w = maxWidth;
+            }
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
       });
-    });
-
-    window.changeRevirColor = async function(revirId, newColor) {
-      if (!canCurrentUserEdit()) return;
-      const revir = appState.revirs.find(r => r.id === revirId);
-      if (revir && newColor) {
-        revir.color = newColor;
-        showToast(`Farve opdateret for "${revir.name}".`, 'info');
-        await persistState();
-      }
-    };
+    }
 
     document.getElementById('featurePhotoInput').addEventListener('change', async (e) => {
       const file = e.target.files?.[0];
@@ -1733,13 +1844,14 @@
         appState.paths.push({ id: 'p-' + Date.now(), revirId: appState.activeRevirId, name, color, notes, points: pendingCoords });
         showToast(`Stien "${name}" er tegnet og gemt!`, 'success');
       } else if (type === 'area') {
+        const chosenConsId = document.getElementById('featureConsortiumSelect').value || '';
         const lats = pendingCoords.map(p => p[0]);
         const lngs = pendingCoords.map(p => p[1]);
         const center = [(Math.min(...lats) + Math.max(...lats)) / 2, (Math.min(...lngs) + Math.max(...lngs)) / 2];
         const newId = 'revir-' + Date.now();
         appState.revirs.push({
           id: newId,
-          consortiumId: appState.activeConsortiumId,
+          consortiumId: chosenConsId,
           name,
           center,
           zoom: 15,
@@ -1748,25 +1860,33 @@
           polygon: pendingCoords
         });
         appState.activeRevirId = newId;
-        if (!appState.visibleConsortiumIds.includes(appState.activeConsortiumId)) {
-          appState.visibleConsortiumIds.push(appState.activeConsortiumId);
+        if (chosenConsId) {
+          appState.activeConsortiumId = chosenConsId;
+          if (!appState.visibleConsortiumIds.includes(chosenConsId)) {
+            appState.visibleConsortiumIds.push(chosenConsId);
+          }
         }
         if (!appState.visibleRevirIds.includes(newId)) {
           appState.visibleRevirIds.push(newId);
         }
-        showToast(`Jagtområdet "${name}" er oprettet under konsortiet!`, 'success');
+        showToast(
+          chosenConsId
+            ? `Jagtområdet "${name}" er gemt og tilknyttet konsortiet!`
+            : `Jagtområdet "${name}" er gemt – du kan tilknytte det til et konsortie når som helst.`,
+          'success'
+        );
       }
 
       closeAllModals();
       await persistState();
     });
 
-    // CONSORTIUM CREATION
     function openConsortiumModal() {
       if (!canCurrentUserEdit()) return;
       document.getElementById('consortiumNameInput').value = '';
       document.getElementById('consortiumDescInput').value = '';
       document.getElementById('consortiumModal').classList.remove('hidden');
+      refreshIcons();
     }
 
     document.getElementById('openNewConsortiumBtn').addEventListener('click', openConsortiumModal);
@@ -1777,20 +1897,17 @@
       const cons = appState.consortia.find(c => c.id === consId);
       if (!cons) return;
       cancelDrawing();
-      const revirIdsToDelete = new Set(appState.revirs.filter(r => r.consortiumId === consId).map(r => r.id));
       appState.consortia = appState.consortia.filter(c => c.id !== consId);
-      appState.revirs = appState.revirs.filter(r => r.consortiumId !== consId);
-      appState.markers = appState.markers.filter(m => !revirIdsToDelete.has(m.revirId));
-      appState.paths = appState.paths.filter(p => !revirIdsToDelete.has(p.revirId));
-      appState.journal = appState.journal.filter(j => !revirIdsToDelete.has(j.revirId));
+      // Frigør områder i stedet for at slette dem, så brugeren stadig har sine oprettede områder
+      appState.revirs.forEach(r => {
+        if (r.consortiumId === consId) r.consortiumId = '';
+      });
       appState.visibleConsortiumIds = (appState.visibleConsortiumIds || []).filter(id => id !== consId);
-      appState.visibleRevirIds = (appState.visibleRevirIds || []).filter(id => !revirIdsToDelete.has(id));
       appState.members.forEach(m => {
         m.consortiumIds = (m.consortiumIds || []).filter(id => id !== consId);
       });
       if (appState.activeConsortiumId === consId) {
         appState.activeConsortiumId = '';
-        appState.activeRevirId = '';
       }
       showToast(`Jagtkonsortiet "${cons.name}" er slettet.`, 'info');
       await persistState();
@@ -1807,6 +1924,9 @@
       appState.paths = appState.paths.filter(p => p.revirId !== revirId);
       appState.journal = appState.journal.filter(j => j.revirId !== revirId);
       appState.visibleRevirIds = (appState.visibleRevirIds || []).filter(id => id !== revirId);
+      appState.members.forEach(m => {
+        m.revirIds = (m.revirIds || []).filter(rid => rid !== revirId);
+      });
       if (appState.activeRevirId === revirId) {
         appState.activeRevirId = '';
       }
@@ -1835,9 +1955,8 @@
       });
       appState.activeConsortiumId = newConsId;
       appState.visibleConsortiumIds = Array.from(new Set([...(appState.visibleConsortiumIds || []), newConsId]));
-      appState.activeRevirId = '';
       closeAllModals();
-      showToast(`Jagtkonsortiet "${name}" er oprettet! Brug "Oprids Område" på kortet for at tegne første revir.`, 'success');
+      showToast(`Jagtkonsortiet "${name}" er oprettet!`, 'success');
       await persistState();
     });
 
@@ -1846,7 +1965,7 @@
     function openJournalModal(preservePickedCoords = false) {
       if (!canCurrentUserEdit()) return;
       if (!appState.activeRevirId) {
-        return showToast('Opret eller vælg et jagtområde i konsortiet først.', 'info');
+        return showToast('Oprids eller vælg først et jagtområde på kortet.', 'info');
       }
       const now = new Date();
       document.getElementById('journalDate').value = now.toISOString().split('T')[0];
@@ -1872,6 +1991,7 @@
       optionsHtml += `<option value="pick_on_map">🗺️ Klik direkte på kortet for at vælge sted...</option>`;
       locSelect.innerHTML = optionsHtml;
       document.getElementById('journalModal').classList.remove('hidden');
+      refreshIcons();
     }
 
     document.getElementById('openNewJournalModalBtn').addEventListener('click', () => openJournalModal(false));
@@ -1933,17 +2053,13 @@
 
       pendingJournalCoords = null;
       closeAllModals();
-      showToast('Journalpost tilføjet og linket til kortet!', 'success');
+      showToast('Vildt / journalpost gemt og linket til kortet!', 'success');
       await persistState();
     });
 
     function getActiveConsortium() {
       const allowed = getAllowedConsortiaForActiveUser();
       return allowed.find(c => c.id === appState.activeConsortiumId) || allowed[0];
-    }
-
-    function getRevirsForActiveConsortium() {
-      return getRevirsInVisibleConsortia();
     }
 
     function getActiveRevir() {
@@ -1963,10 +2079,9 @@
       renderJournalFeed();
       renderMembersList();
       applyPermissionUI();
-      lucide.createIcons();
+      refreshIcons();
     }
 
-    // Dropdown open/close handlers for Consortium & Revir multi-select
     const consortiumFilterWrapper = document.getElementById('consortiumFilterWrapper');
     const consortiumFilterDropdown = document.getElementById('consortiumFilterDropdown');
     const revirFilterWrapper = document.getElementById('revirFilterWrapper');
@@ -2011,7 +2126,6 @@
 
     document.getElementById('clearAllConsortiaBtn').addEventListener('click', () => {
       appState.visibleConsortiumIds = [];
-      appState.visibleRevirIds = [];
       renderAll();
     });
 
@@ -2031,8 +2145,6 @@
       const visSet = new Set(appState.visibleConsortiumIds || []);
       if (visSet.has(consId)) {
         visSet.delete(consId);
-        const removedRevirIds = new Set(appState.revirs.filter(r => r.consortiumId === consId).map(r => r.id));
-        appState.visibleRevirIds = (appState.visibleRevirIds || []).filter(id => !removedRevirIds.has(id));
       } else {
         visSet.add(consId);
         appState.activeConsortiumId = consId;
@@ -2056,7 +2168,7 @@
         appState.activeRevirId = revirId;
         const revir = appState.revirs.find(r => r.id === revirId);
         if (revir) {
-          appState.activeConsortiumId = revir.consortiumId;
+          if (revir.consortiumId) appState.activeConsortiumId = revir.consortiumId;
           fetchWeatherForRevir(revir);
         }
       }
@@ -2071,7 +2183,6 @@
       const activeCons = getActiveConsortium();
       const canEdit = canCurrentUserEdit();
 
-      // Top Consortium Multi-Selector Button & Dropdown
       const consLabel = document.getElementById('consortiumFilterLabel');
       const deleteConsBtn = document.getElementById('deleteActiveConsortiumBtn');
       if (allowedConsortia.length === 0) {
@@ -2119,15 +2230,13 @@
 
       document.getElementById('journalConsortiumHeader').textContent = visibleConsortia.length > 0
         ? `Observationer for ${visibleConsortia.map(c => c.name).join(', ')}`
-        : 'Vælg et jagtkonsortie og et jagtområde for at se journalen.';
+        : 'Observationer og vildt for valgte områder.';
 
-      // Top Member Switcher
       const memberSwitcher = document.getElementById('activeMemberSwitcher');
       memberSwitcher.innerHTML = appState.members.map(m =>
         `<option value="${m.id}" ${m.id === appState.activeMemberId ? 'selected' : ''} class="bg-forest-900 text-white">${escapeHtml(m.name)} (${m.role === 'viewer' ? 'Gæst' : 'Rediger'})</option>`
       ).join('');
 
-      // Top Revir Multi-Selector Button & Dropdown
       const candidateRevirs = getRevirsInVisibleConsortia();
       const visibleRevirs = getVisibleRevirs();
       const visibleRevirIds = new Set(visibleRevirs.map(r => r.id));
@@ -2145,7 +2254,7 @@
 
       const revirFilterList = document.getElementById('revirFilterList');
       if (candidateRevirs.length === 0) {
-        revirFilterList.innerHTML = `<div class="p-3.5 text-xs text-forest-600 text-center">Ingen områder i de valgte konsortier endnu.</div>`;
+        revirFilterList.innerHTML = `<div class="p-3.5 text-xs text-forest-600 text-center">Ingen områder tegnet endnu. Klik på <strong>Oprids Område</strong>.</div>`;
       } else {
         revirFilterList.innerHTML = candidateRevirs.map(r => {
           const isChecked = visibleRevirIds.has(r.id);
@@ -2157,7 +2266,7 @@
                 <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${r.color || '#ec4899'}"></span>
                 <div class="min-w-0">
                   <div class="text-xs font-bold text-forest-900 truncate">${escapeHtml(r.name)}</div>
-                  <div class="text-[10px] text-forest-600 truncate">${cons ? escapeHtml(cons.name) : ''}</div>
+                  <div class="text-[10px] text-forest-600 truncate">${cons ? escapeHtml(cons.name) : 'Intet konsortie'}</div>
                 </div>
               </div>
               <button type="button" onclick="event.preventDefault(); window.zoomToSingleRevir('${r.id}')" class="text-[10px] font-bold px-2 py-0.5 rounded bg-forest-100 text-forest-800 hover:bg-forest-200 shrink-0">Zoom</button>
@@ -2166,23 +2275,12 @@
         }).join('');
       }
 
-      // Sidebar Revir List (with toggle checkbox + active highlight + color picker)
       const listContainer = document.getElementById('revirListContainer');
-      if (allowedConsortia.length === 0) {
-        listContainer.innerHTML = `
-          <div class="p-3 rounded-xl bg-forest-50 border border-dashed border-forest-200 text-center">
-            <p class="text-xs font-semibold text-forest-800">Intet jagtkonsortie oprettet endnu</p>
-            <p class="text-[11px] text-forest-600 mt-1">Klik på <strong>"+"</strong> i topbaren for at oprette dit første jagtkonsortie.</p>
-          </div>
-        `;
-        return;
-      }
-
       if (candidateRevirs.length === 0) {
         listContainer.innerHTML = `
           <div class="p-3 rounded-xl bg-forest-50 border border-dashed border-forest-200 text-center">
-            <p class="text-xs font-semibold text-forest-800">Ingen områder vist lige nu</p>
-            <p class="text-[11px] text-forest-600 mt-1">Vælg konsortier i toppen eller klik på <strong>"Oprids Område"</strong> nederst på kortet.</p>
+            <p class="text-xs font-semibold text-forest-800">Ingen områder opridset endnu</p>
+            <p class="text-[11px] text-forest-600 mt-1">Klik på <strong>"Oprids Område"</strong> øverst på kortet – du kan tilknytte området til et konsortie bagefter.</p>
           </div>
         `;
         return;
@@ -2193,25 +2291,34 @@
         const isVisible = visibleRevirIds.has(r.id);
         const towerCount = appState.markers.filter(m => m.revirId === r.id && m.type === 'tower').length;
         const cons = appState.consortia.find(c => c.id === r.consortiumId);
+        const consSelectHtml = canEdit
+          ? `<select onclick="event.stopPropagation()" onchange="window.assignRevirToConsortium('${r.id}', this.value)" class="mt-1.5 w-full text-[11px] rounded-lg px-2 py-1 border ${isActive ? 'bg-forest-800 text-white border-forest-700' : 'bg-white text-forest-900 border-forest-200'} focus:outline-none">
+              <option value="">Tilknyt konsortie senere...</option>
+              ${appState.consortia.map(c => `<option value="${c.id}" ${r.consortiumId === c.id ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('')}
+            </select>`
+          : '';
         const deleteRevirBtnHtml = canEdit
           ? `<button type="button" data-delete-revir="${r.id}" class="p-1 rounded-lg ${isActive ? 'hover:bg-rose-800 text-rose-200' : 'hover:bg-rose-100 text-rose-600'} transition" title="Slet jagtområde"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>`
           : '';
         return `
-          <div data-select-revir="${r.id}" class="p-2.5 rounded-xl border transition cursor-pointer flex items-center justify-between gap-2 ${isActive ? 'bg-forest-900 text-white border-forest-900 shadow-sm' : 'bg-forest-50 hover:bg-forest-100 text-forest-900 border-forest-100'} ${!isVisible ? 'opacity-60' : ''}">
-            <div class="flex items-center gap-2 min-w-0 flex-1">
-              <input type="checkbox" ${isVisible ? 'checked' : ''} data-toggle-revir="${r.id}" class="w-4 h-4 accent-amberhunt-500 rounded cursor-pointer shrink-0" title="Vis/skjul område på kortet">
-              <div class="min-w-0 flex-1">
-                <div class="text-xs font-bold truncate flex items-center gap-1.5">
-                  <span class="w-2.5 h-2.5 rounded-full shrink-0 border border-white/60" style="background:${r.color || '#ec4899'}"></span>
-                  ${escapeHtml(r.name)}
+          <div data-select-revir="${r.id}" class="p-2.5 rounded-xl border transition cursor-pointer ${isActive ? 'bg-forest-900 text-white border-forest-900 shadow-sm' : 'bg-forest-50 hover:bg-forest-100 text-forest-900 border-forest-100'} ${!isVisible ? 'opacity-60' : ''}">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0 flex-1">
+                <input type="checkbox" ${isVisible ? 'checked' : ''} data-toggle-revir="${r.id}" class="w-4 h-4 accent-amberhunt-500 rounded cursor-pointer shrink-0" title="Vis/skjul område på kortet">
+                <div class="min-w-0 flex-1">
+                  <div class="text-xs font-bold truncate flex items-center gap-1.5">
+                    <span class="w-2.5 h-2.5 rounded-full shrink-0 border border-white/60" style="background:${r.color || '#ec4899'}"></span>
+                    ${escapeHtml(r.name)}
+                  </div>
+                  <div class="text-[11px] ${isActive ? 'text-forest-100/80' : 'text-forest-600'} mt-0.5 truncate">${cons ? escapeHtml(cons.name) : 'Intet konsortie'} • ${towerCount} tårne</div>
                 </div>
-                <div class="text-[11px] ${isActive ? 'text-forest-100/80' : 'text-forest-600'} mt-0.5 truncate">${cons ? escapeHtml(cons.name) + ' • ' : ''}${towerCount} tårne</div>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                ${deleteRevirBtnHtml}
+                <i data-lucide="chevron-right" class="w-4 h-4 opacity-70"></i>
               </div>
             </div>
-            <div class="flex items-center gap-1 shrink-0">
-              ${deleteRevirBtnHtml}
-              <i data-lucide="chevron-right" class="w-4 h-4 opacity-70"></i>
-            </div>
+            ${consSelectHtml}
           </div>
         `;
       }).join('');
@@ -2225,7 +2332,7 @@
 
       document.querySelectorAll('[data-select-revir]').forEach(el => {
         el.addEventListener('click', (e) => {
-          if (e.target.closest('[data-delete-revir]') || e.target.closest('[data-toggle-revir]')) return;
+          if (e.target.closest('[data-delete-revir]') || e.target.closest('[data-toggle-revir]') || e.target.closest('select')) return;
           selectRevir(el.dataset.selectRevir);
         });
       });
@@ -2237,6 +2344,8 @@
         });
       });
     }
+
+    document.getElementById('activeMemberSwitcher').addEventListener('change', (e) => setActiveMember(e.target.value));
 
     window.zoomToSingleRevir = function(revirId) {
       if (!appState.visibleRevirIds.includes(revirId)) {
@@ -2257,7 +2366,6 @@
         appState.visibleRevirIds = Array.from(new Set([...(appState.visibleRevirIds || []), ...consRevirs.map(r => r.id)]));
         selectRevir(consRevirs[0].id);
       } else {
-        appState.activeRevirId = '';
         renderAll();
       }
       const cons = appState.consortia.find(c => c.id === consortiumId);
@@ -2271,9 +2379,11 @@
       }
       const revir = appState.revirs.find(r => r.id === revirId);
       if (revir) {
-        appState.activeConsortiumId = revir.consortiumId;
-        if (!appState.visibleConsortiumIds.includes(revir.consortiumId)) {
-          appState.visibleConsortiumIds.push(revir.consortiumId);
+        if (revir.consortiumId) {
+          appState.activeConsortiumId = revir.consortiumId;
+          if (!appState.visibleConsortiumIds.includes(revir.consortiumId)) {
+            appState.visibleConsortiumIds.push(revir.consortiumId);
+          }
         }
         if (revir.polygon && revir.polygon.length >= 3) {
           map.fitBounds(L.latLngBounds(revir.polygon), { padding: [40, 40] });
@@ -2343,7 +2453,6 @@
       const activeRevirId = appState.activeRevirId;
       const canEdit = canCurrentUserEdit();
 
-      // Render all checked/visible jagtområder across all checked konsortier
       visibleRevirs.forEach(r => {
         if (r.polygon && r.polygon.length >= 3 && !(activeTool === 'edit_area' && r.id === editingRevirId)) {
           const isCurrent = r.id === activeRevirId;
@@ -2359,6 +2468,15 @@
             interactive: !isDrawingActive
           });
           if (!isDrawingActive) {
+            const consPopupHtml = canEdit
+              ? `<div class="mt-2 bg-forest-50 p-2 rounded-lg border border-forest-100">
+                  <label class="block text-[10px] font-bold uppercase text-forest-700 mb-1">Konsortie</label>
+                  <select onchange="window.assignRevirToConsortium('${r.id}', this.value)" class="w-full text-xs rounded border border-forest-200 px-2 py-1 bg-white text-forest-900">
+                    <option value="">Intet konsortie (tilknyt senere)</option>
+                    ${appState.consortia.map(c => `<option value="${c.id}" ${r.consortiumId === c.id ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('')}
+                  </select>
+                </div>`
+              : '';
             const colorPickerHtml = canEdit
               ? `<div class="mt-2 flex items-center justify-between gap-2 bg-forest-50 px-2.5 py-1.5 rounded-lg border border-forest-100">
                   <span class="text-[11px] font-semibold text-forest-800">Skift farve:</span>
@@ -2373,9 +2491,10 @@
               : '';
             poly.bindPopup(`
               <div class="p-3.5">
-                <div class="text-[10px] font-bold uppercase tracking-wider text-pink-600">${cons ? escapeHtml(cons.name) : 'Jagtområde'}</div>
+                <div class="text-[10px] font-bold uppercase tracking-wider text-pink-600">${cons ? escapeHtml(cons.name) : 'Intet konsortie valgt'}</div>
                 <h4 class="font-bold text-sm text-forest-900 mt-0.5">${escapeHtml(r.name)}</h4>
                 <p class="text-xs text-forest-700 mt-1">${escapeHtml(r.notes || 'Ingen beskrivelse angivet.')}</p>
+                ${consPopupHtml}
                 ${colorPickerHtml}
                 ${editAreaBtnHtml}
                 ${deleteAreaBtnHtml}
@@ -2528,8 +2647,8 @@
       if (entries.length === 0) {
         container.innerHTML = `
           <div class="col-span-full bg-white rounded-2xl p-10 text-center border border-forest-100">
-            <p class="text-forest-800 font-semibold">Ingen journalposter fundet for dette område i konsortiet.</p>
-            <p class="text-xs text-forest-600 mt-1">Klik på "Ny Journalpost" for at logge din første observation.</p>
+            <p class="text-forest-800 font-semibold">Ingen journalposter fundet for valgte områder.</p>
+            <p class="text-xs text-forest-600 mt-1">Klik på "Tilføj vildt / journalpost" for at logge din første observation eller vildt.</p>
           </div>
         `;
         return;
@@ -2585,20 +2704,20 @@
 
     function renderMembersList() {
       const canEdit = canCurrentUserEdit();
+      const isAdmin = isAdminUser();
 
-      // Render Consortium Cards
       const consCardsEl = document.getElementById('consortiumCardsContainer');
       if (appState.consortia.length === 0) {
         consCardsEl.innerHTML = `
           <div class="col-span-full p-4 rounded-xl bg-forest-50 border border-dashed border-forest-200 text-center">
             <p class="text-xs font-semibold text-forest-800">Ingen jagtkonsortier oprettet endnu.</p>
-            <p class="text-[11px] text-forest-600 mt-1">Klik på <strong>"Opret nyt konsortie"</strong> for at oprette dit første konsortie.</p>
+            <p class="text-[11px] text-forest-600 mt-1">Klik på <strong>"+ Opret nyt konsortie"</strong> for at oprette dit første konsortie.</p>
           </div>
         `;
       } else {
         consCardsEl.innerHTML = appState.consortia.map(c => {
           const revirCount = appState.revirs.filter(r => r.consortiumId === c.id).length;
-          const memberCount = appState.members.filter(m => (m.consortiumIds || []).includes(c.id)).length;
+          const memberCount = appState.members.filter(m => m.role === 'admin' || (m.consortiumIds || []).includes(c.id)).length;
           const isCurrent = c.id === appState.activeConsortiumId;
           const deleteConsBtn = canEdit
             ? `<button type="button" onclick="window.deleteConsortium('${c.id}')" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-rose-500/15 hover:bg-rose-600 hover:text-white ${isCurrent ? 'text-rose-200' : 'text-rose-700'} transition" title="Slet konsortie">Slet</button>`
@@ -2626,32 +2745,35 @@
         }).join('');
       }
 
-      // Render Checkboxes in Invite Form
       const inviteCheckboxesEl = document.getElementById('inviteConsortiumCheckboxes');
+      const inviteRevirCheckboxesEl = document.getElementById('inviteRevirCheckboxes');
       if (appState.consortia.length === 0) {
         inviteCheckboxesEl.innerHTML = `<span class="text-xs text-forest-600">Opret et jagtkonsortie først, før du tildeler adgang.</span>`;
+        inviteRevirCheckboxesEl.innerHTML = `<span class="text-xs text-forest-500">Ingen jagtområder oprettet endnu.</span>`;
       } else {
         inviteCheckboxesEl.innerHTML = appState.consortia.map(c => `
           <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-forest-50 border border-forest-200 text-xs font-semibold text-forest-900 cursor-pointer hover:bg-forest-100">
-            <input type="checkbox" name="inviteConsortia" value="${c.id}" ${c.id === appState.activeConsortiumId ? 'checked' : ''} class="accent-forest-900 rounded">
+            <input type="checkbox" name="inviteConsortia" value="${c.id}" ${c.id === appState.activeConsortiumId ? 'checked' : ''} onchange="window.syncInviteRevirCheckboxes()" class="accent-forest-900 rounded">
             <span>${escapeHtml(c.name)}</span>
           </label>
         `).join('');
+        window.syncInviteRevirCheckboxes();
       }
 
-      // Render Members List with Consortium Access Chips
       const container = document.getElementById('membersListContainer');
       document.getElementById('memberCountLabel').textContent = `${appState.members.length} medlemmer`;
 
       container.innerHTML = appState.members.map(m => {
-        const isCanEdit = m.role === 'admin' || m.role === 'editor';
+        const isAdminRow = m.role === 'admin';
+        const isEditorRow = m.role === 'editor';
         const memberConsortia = m.consortiumIds || [];
+        const memberRevirs = m.revirIds || [];
 
         const consortiaBadgesHtml = appState.consortia.map(c => {
-          const hasAccess = memberConsortia.includes(c.id);
-          if (canEdit && m.id !== 'u-1') {
+          const hasAccess = isAdminRow || memberConsortia.includes(c.id);
+          if (canEdit && !isAdminRow) {
             return `
-              <button type="button" onclick="window.toggleMemberConsortium('${m.id}', '${c.id}')" class="px-2 py-0.5 rounded-md text-[11px] font-semibold border transition ${hasAccess ? 'bg-forest-900 text-white border-forest-900' : 'bg-white text-forest-500 border-forest-200 hover:border-forest-400'}" title="Klik for at give/fjerne adgang til ${escapeHtml(c.name)}">
+              <button type="button" onclick="window.toggleMemberConsortium('${m.id}', '${c.id}')" class="px-2 py-0.5 rounded-md text-[11px] font-semibold border transition ${hasAccess ? 'bg-forest-900 text-white border-forest-900' : 'bg-white text-forest-600 border-forest-200 hover:border-forest-500'}" title="Klik for at tilføje eller fjerne konsortiet ${escapeHtml(c.name)}">
                 ${hasAccess ? '✓ ' : '+ '}${escapeHtml(c.name)}
               </button>
             `;
@@ -2661,14 +2783,29 @@
             : '';
         }).join('');
 
-        const roleControls = canEdit && m.id !== 'u-1'
+        const availableRevirsForMember = appState.revirs.filter(r => isAdminRow || memberConsortia.includes(r.consortiumId));
+        const revirsBadgesHtml = availableRevirsForMember.map(r => {
+          const hasExplicit = memberRevirs.includes(r.id);
+          if (canEdit && !isAdminRow) {
+            return `
+              <button type="button" onclick="window.toggleMemberRevir('${m.id}', '${r.id}')" class="px-2 py-0.5 rounded-md text-[11px] font-semibold border transition ${hasExplicit ? 'bg-amberhunt-600 text-white border-amberhunt-600' : 'bg-forest-50 text-forest-700 border-forest-200 hover:border-amberhunt-500'}" title="Klik for at tildele eller fravælge jagtområdet ${escapeHtml(r.name)}">
+                ${hasExplicit ? '✓ Område: ' : '+ Område: '}${escapeHtml(r.name)}
+              </button>
+            `;
+          }
+          return hasExplicit
+            ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-100 text-amber-900">${escapeHtml(r.name)}</span>`
+            : '';
+        }).join('');
+
+        const roleControls = isAdmin && !isAdminRow
           ? `
             <select onchange="window.changeMemberRole('${m.id}', this.value)" class="text-xs bg-forest-50 border border-forest-200 rounded-lg px-2.5 py-1.5 font-semibold text-forest-900">
-              <option value="editor" ${isCanEdit ? 'selected' : ''}>Kan redigere</option>
-              <option value="viewer" ${!isCanEdit ? 'selected' : ''}>Kun visning</option>
+              <option value="editor" ${isEditorRow ? 'selected' : ''}>Kan redigere</option>
+              <option value="viewer" ${!isEditorRow ? 'selected' : ''}>Kun visning</option>
             </select>
           `
-          : `<span class="px-2.5 py-1 rounded-full text-xs font-bold ${isCanEdit ? 'bg-emerald-100 text-emerald-800' : 'bg-earth-100 text-earth-700'}">${isCanEdit ? 'Kan redigere' : 'Kun visning'}</span>`;
+          : `<span class="px-2.5 py-1 rounded-full text-xs font-bold ${isAdminRow ? 'bg-amberhunt-500/20 text-amberhunt-600' : isEditorRow ? 'bg-emerald-100 text-emerald-800' : 'bg-earth-100 text-earth-700'}">${isAdminRow ? 'Admin' : isEditorRow ? 'Kan redigere' : 'Kun visning'}</span>`;
 
         return `
           <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -2682,6 +2819,11 @@
                 <div class="flex flex-wrap gap-1.5 mt-2">
                   ${consortiaBadgesHtml}
                 </div>
+                ${availableRevirsForMember.length > 0 ? `
+                  <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                    ${revirsBadgesHtml}
+                  </div>
+                ` : ''}
               </div>
             </div>
             <div class="shrink-0 self-end sm:self-center">${roleControls}</div>
@@ -2689,6 +2831,23 @@
         `;
       }).join('');
     }
+
+    window.syncInviteRevirCheckboxes = function() {
+      const revirBoxEl = document.getElementById('inviteRevirCheckboxes');
+      if (!revirBoxEl) return;
+      const selectedConsIds = new Set(Array.from(document.querySelectorAll('input[name="inviteConsortia"]:checked')).map(cb => cb.value));
+      const matchingRevirs = appState.revirs.filter(r => selectedConsIds.has(r.consortiumId));
+      if (matchingRevirs.length === 0) {
+        revirBoxEl.innerHTML = `<span class="text-xs text-forest-500">Ingen specifikke områder i de valgte konsortier endnu (alle områder i valgte konsortier vises automatisk).</span>`;
+        return;
+      }
+      revirBoxEl.innerHTML = matchingRevirs.map(r => `
+        <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-amber-50 border border-amber-200 text-xs font-semibold text-forest-900 cursor-pointer hover:bg-amber-100">
+          <input type="checkbox" name="inviteRevirs" value="${r.id}" class="accent-amberhunt-600 rounded">
+          <span>${escapeHtml(r.name)}</span>
+        </label>
+      `).join('');
+    };
 
     window.activateConsortiumFromList = function(consId) {
       selectConsortium(consId);
@@ -2701,15 +2860,31 @@
       if (!member) return;
       const current = new Set(member.consortiumIds || []);
       if (current.has(consId)) {
-        if (current.size <= 1) {
-          return showToast('Et medlem skal tilhøre mindst ét jagtkonsortie.', 'error');
-        }
         current.delete(consId);
+        const removedRevirIds = new Set(appState.revirs.filter(r => r.consortiumId === consId).map(r => r.id));
+        member.revirIds = (member.revirIds || []).filter(rid => !removedRevirIds.has(rid));
+        showToast(`Konsortie fjernet fra ${member.name}.`, 'info');
       } else {
         current.add(consId);
+        const consName = appState.consortia.find(c => c.id === consId)?.name || 'konsortiet';
+        showToast(`${consName} tilføjet til ${member.name}!`, 'success');
       }
       member.consortiumIds = Array.from(current);
-      showToast(`Konsortie-adgang opdateret for ${member.name}.`, 'info');
+      await persistState();
+    };
+
+    window.toggleMemberRevir = async function(memberId, revirId) {
+      if (!canCurrentUserEdit()) return;
+      const member = appState.members.find(m => m.id === memberId);
+      if (!member) return;
+      const current = new Set(member.revirIds || []);
+      if (current.has(revirId)) {
+        current.delete(revirId);
+      } else {
+        current.add(revirId);
+      }
+      member.revirIds = Array.from(current);
+      showToast(`Jagtområde-adgang opdateret for ${member.name}.`, 'info');
       await persistState();
     };
 
@@ -2720,30 +2895,98 @@
       const email = document.getElementById('inviteEmail').value.trim();
       const role = document.getElementById('inviteRole').value;
       const selectedConsortia = Array.from(document.querySelectorAll('input[name="inviteConsortia"]:checked')).map(cb => cb.value);
+      const selectedRevirs = Array.from(document.querySelectorAll('input[name="inviteRevirs"]:checked')).map(cb => cb.value);
 
       if (selectedConsortia.length === 0) {
         return showToast('Vælg mindst ét jagtkonsortie til det inviterede medlem.', 'error');
       }
 
-      appState.members.push({ id: 'u-' + Date.now(), name, email, role, consortiumIds: selectedConsortia });
+      appState.members.push({ id: 'u-' + Date.now(), name, email, role, consortiumIds: selectedConsortia, revirIds: selectedRevirs });
       document.getElementById('inviteName').value = '';
       document.getElementById('inviteEmail').value = '';
-      showToast(`${name} er tilføjet til ${selectedConsortia.length} konsortie(r).`, 'success');
+
+      const shareUrl = new URL(window.location.href);
+      if (selectedConsortia[0]) {
+        shareUrl.searchParams.set('konsortie', selectedConsortia[0]);
+      }
+      if (selectedRevirs[0]) {
+        shareUrl.searchParams.set('omraade', selectedRevirs[0]);
+      }
+      const consNames = selectedConsortia
+        .map(cid => appState.consortia.find(c => c.id === cid)?.name)
+        .filter(Boolean)
+        .join(', ');
+      const revirNames = selectedRevirs
+        .map(rid => appState.revirs.find(r => r.id === rid)?.name)
+        .filter(Boolean)
+        .join(', ');
+      const roleLabel = role === 'editor' ? 'Kan redigere & tegne' : 'Kun visning';
+      const subject = `Invitation til jagtkonsortie: ${consNames}`;
+      const bodyLines = [
+        `Hej ${name},`,
+        ``,
+        `Du er inviteret til jagtkonsortiet: ${consNames}`
+      ];
+      if (revirNames) {
+        bodyLines.push(`Tilknyttet jagtområde: ${revirNames}`);
+      }
+      bodyLines.push(
+        `Dine beføjelser: ${roleLabel}`,
+        ``,
+        `Åbn jagtkortet og journalen her:`,
+        shareUrl.toString()
+      );
+      const bodyText = bodyLines.join('\n');
+
+      const mailtoHref = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyText)}`;
+      const inviteBox = document.getElementById('lastInvitationBox');
+      const mailLink = document.getElementById('lastInvitationMailtoLink');
+      document.getElementById('lastInvitationTitle').textContent = `Invitation til ${name} (${email})`;
+      document.getElementById('lastInvitationSub').textContent = `Konsortier: ${consNames}${revirNames ? ' • Område: ' + revirNames : ''} • ${roleLabel}`;
+      mailLink.href = mailtoHref;
+      mailLink.dataset.inviteText = `Til: ${email}\nEmne: ${subject}\n\n${bodyText}`;
+      inviteBox.classList.remove('hidden');
+
+      showToast(`${name} er inviteret til ${consNames}!`, 'success');
       await persistState();
+
+      try {
+        window.location.href = mailtoHref;
+      } catch (err) {
+        console.warn('Kunne ikke åbne mailklient automatisk:', err);
+      }
+    });
+
+    document.getElementById('copyInvitationTextBtn').addEventListener('click', () => {
+      const mailLink = document.getElementById('lastInvitationMailtoLink');
+      const fullText = mailLink?.dataset?.inviteText || '';
+      if (!fullText) return;
+      const tempInput = document.createElement('textarea');
+      tempInput.value = fullText;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+      showToast('Invitationstekst og link kopieret til udklipsholder!', 'success');
     });
 
     window.changeMemberRole = async function(memberId, newRole) {
       const member = appState.members.find(m => m.id === memberId);
       if (member) {
         member.role = newRole;
-        showToast(`Rettigheder opdateret for ${member.name}.`, 'info');
+        showToast(`Beføjelser opdateret for ${member.name}.`, 'info');
         await persistState();
       }
     };
 
     document.getElementById('copyShareLinkBtn').addEventListener('click', () => {
       const shareUrl = new URL(window.location.href);
-      shareUrl.searchParams.set('konsortie', appState.activeConsortiumId);
+      if (appState.activeConsortiumId) {
+        shareUrl.searchParams.set('konsortie', appState.activeConsortiumId);
+      }
+      if (appState.activeRevirId) {
+        shareUrl.searchParams.set('omraade', appState.activeRevirId);
+      }
       const tempInput = document.createElement('input');
       tempInput.value = shareUrl.toString();
       document.body.appendChild(tempInput);
@@ -2776,8 +3019,9 @@
     function applyPermissionUI() {
       const isCanEdit = canCurrentUserEdit();
       const member = getActiveMember();
-      document.getElementById('mobileRoleLabel').textContent = member ? member.name.split(' ')[0] : 'Dig';
-      document.getElementById('mobileRoleDot').className = `w-2 h-2 rounded-full ${isCanEdit ? 'bg-emerald-400' : 'bg-amber-400'} shrink-0`;
+
+      document.getElementById('mobileRoleLabel').textContent = member ? (member.role === 'admin' ? 'Admin' : member.name.split(' ')[0]) : 'Admin';
+      document.getElementById('mobileRoleDot').className = `w-2 h-2 rounded-full ${isCanEdit ? 'bg-emerald-400' : 'bg-sky-400'} shrink-0`;
 
       document.querySelectorAll('.admin-only').forEach(el => {
         if (isCanEdit) el.classList.remove('hidden');
@@ -2785,32 +3029,27 @@
       });
 
       const banner = document.getElementById('readOnlyBanner');
-      if (isCanEdit && member && member.id === 'u-1') {
+      if (isCanEdit) {
         banner.classList.add('hidden');
-      } else if (member) {
+      } else {
         banner.classList.remove('hidden');
-        document.getElementById('readOnlyBannerText').innerHTML = isCanEdit
-          ? `Du ser appen som <strong>${escapeHtml(member.name)}</strong> (ser kun tildelte konsortier).`
-          : `Du ser konsortiet som <strong>${escapeHtml(member.name)} (Kun visning)</strong>.`;
+        document.getElementById('readOnlyBannerText').innerHTML = `Du ser konsortiet som <strong>${escapeHtml(member ? member.name : 'Gæstejæger')} (Kun visning)</strong>. Tegneværktøjer er låst.`;
       }
     }
 
-    document.getElementById('activeMemberSwitcher').addEventListener('change', (e) => setActiveMember(e.target.value));
     document.getElementById('mobileRoleToggle').addEventListener('click', () => {
       const idx = appState.members.findIndex(m => m.id === appState.activeMemberId);
-      const nextMember = appState.members[(idx + 1) % appState.members.length];
-      if (nextMember) setActiveMember(nextMember.id);
+      const next = appState.members[(idx + 1) % appState.members.length];
+      setActiveMember(next.id);
     });
     document.getElementById('switchBackAdminBtn').addEventListener('click', () => setActiveMember('u-1'));
 
     let currentActiveTab = 'map';
 
     function switchTab(tabName, allowToggleClose = false) {
-      // Close any open top dropdowns when switching tabs
       consortiumFilterDropdown.classList.add('hidden');
       revirFilterDropdown.classList.add('hidden');
 
-      // If user taps an already-open secondary tab (Journal / Konsortier & Deling), close it and return to Kort
       if (allowToggleClose && tabName !== 'map' && currentActiveTab === tabName) {
         tabName = 'map';
       }
@@ -2834,6 +3073,7 @@
       } else if (isMobileSidebarOpen) {
         setMobileSidebar(false);
       }
+      refreshIcons();
     }
 
     window.switchTab = switchTab;
@@ -2891,6 +3131,8 @@
     window.addEventListener('load', async () => {
       ensureValidSelectionForUser();
       renderAll();
+      refreshIcons();
+      setTimeout(() => map.invalidateSize(), 150);
       if (appState.activeRevirId) {
         selectRevir(appState.activeRevirId);
       }
