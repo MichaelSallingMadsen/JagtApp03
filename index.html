@@ -54,10 +54,12 @@
   <script src="https://unpkg.com/lucide@latest"></script>
 
   <style>
-    body {
+    html, body {
+      height: 100dvh;
       font-family: 'Inter', sans-serif;
       background-color: #F4F7F5;
       color: #1B3626;
+      overscroll-behavior: none;
     }
 
     ::-webkit-scrollbar {
@@ -70,6 +72,14 @@
     ::-webkit-scrollbar-thumb {
       background: #4D7C63;
       border-radius: 9999px;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
     }
 
     .leaflet-container {
@@ -117,13 +127,13 @@
     }
   </style>
 </head>
-<body class="h-screen flex flex-col overflow-hidden select-none sm:select-auto">
+<body class="h-[100dvh] flex flex-col overflow-hidden select-none sm:select-auto">
 
   <!-- TOP NAVIGATION BAR -->
-  <header class="bg-forest-900 text-white shadow-md z-30 shrink-0 border-b border-forest-800">
-    <div class="max-w-full mx-auto px-2.5 sm:px-5 h-16 flex items-center justify-between gap-1.5 sm:gap-2">
+  <header class="bg-forest-900 text-white shadow-md z-40 shrink-0 border-b border-forest-800">
+    <div class="max-w-full mx-auto px-2 sm:px-5 h-14 sm:h-16 flex items-center justify-between gap-1 sm:gap-2">
       <!-- Brand + Multi Consortium Selector + Multi Revir Selector -->
-      <div class="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
+      <div class="flex items-center gap-1 sm:gap-2.5 min-w-0">
         <div class="flex items-center gap-2 shrink-0">
           <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-amberhunt-500 flex items-center justify-center shadow-inner">
             <i data-lucide="compass" class="w-4 h-4 sm:w-5 sm:h-5 text-white"></i>
@@ -136,27 +146,31 @@
 
         <!-- KONSORTIE MULTI-FANE / VÆLGER -->
         <div id="consortiumFilterWrapper" class="relative">
-          <div class="flex items-center gap-1 bg-amberhunt-600/25 border border-amberhunt-500/70 rounded-xl px-2 sm:px-2.5 py-1.5 min-w-0">
-            <button id="consortiumFilterBtn" type="button" class="flex items-center gap-1.5 text-white text-xs sm:text-sm font-bold focus:outline-none truncate max-w-[115px] sm:max-w-[185px] cursor-pointer" title="Vælg ét eller flere konsortier at vise">
+          <div class="flex items-center gap-0.5 sm:gap-1 bg-amberhunt-600/25 border border-amberhunt-500/70 rounded-xl px-1.5 sm:px-2.5 py-1.5 min-w-0">
+            <button id="consortiumFilterBtn" type="button" class="flex items-center gap-1 text-white text-xs sm:text-sm font-bold focus:outline-none truncate max-w-[92px] sm:max-w-[185px] cursor-pointer" title="Vælg ét eller flere konsortier at vise">
               <i data-lucide="shield" class="w-3.5 h-3.5 text-amberhunt-500 shrink-0"></i>
               <span id="consortiumFilterLabel" class="truncate">Konsortier</span>
               <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-amberhunt-400 shrink-0"></i>
             </button>
-            <button id="openNewConsortiumBtn" type="button" class="admin-only ml-0.5 p-0.5 rounded-md hover:bg-forest-700 text-amberhunt-500 hover:text-white transition shrink-0" title="Opret nyt jagtkonsortie">
+            <button id="openNewConsortiumBtn" type="button" class="admin-only ml-0.5 p-1 rounded-md hover:bg-forest-700 text-amberhunt-500 hover:text-white transition shrink-0" title="Opret nyt jagtkonsortie">
               <i data-lucide="plus" class="w-3.5 h-3.5"></i>
             </button>
-            <button id="deleteActiveConsortiumBtn" type="button" class="admin-only hidden p-0.5 rounded-md hover:bg-rose-800 text-rose-300 hover:text-white transition shrink-0" title="Slet aktivt jagtkonsortie">
+            <button id="deleteActiveConsortiumBtn" type="button" class="admin-only hidden p-1 rounded-md hover:bg-rose-800 text-rose-300 hover:text-white transition shrink-0" title="Slet aktivt jagtkonsortie">
               <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
             </button>
           </div>
           <!-- Multi-Consortium Dropdown -->
-          <div id="consortiumFilterDropdown" class="hidden absolute left-0 mt-1.5 w-72 bg-white text-forest-900 rounded-2xl shadow-2xl border border-forest-200 z-50 overflow-hidden">
+          <div id="consortiumFilterDropdown" class="hidden fixed sm:absolute left-2 sm:left-0 right-2 sm:right-auto top-15 sm:top-auto sm:mt-1.5 w-auto sm:w-72 bg-white text-forest-900 rounded-2xl shadow-2xl border border-forest-200 z-50 overflow-hidden">
             <div class="px-3.5 py-2.5 bg-forest-50 border-b border-forest-100 flex items-center justify-between">
               <span class="text-[11px] font-bold uppercase tracking-wider text-forest-800">Vis konsortier</span>
-              <div class="flex items-center gap-2">
+              <div class="flex items-center gap-2.5">
                 <button type="button" id="selectAllConsortiaBtn" class="text-[11px] font-semibold text-amberhunt-600 hover:underline">Alle</button>
                 <span class="text-forest-300">|</span>
                 <button type="button" id="clearAllConsortiaBtn" class="text-[11px] font-semibold text-forest-600 hover:underline">Ingen</button>
+                <span class="text-forest-300">|</span>
+                <button type="button" id="closeConsortiumDropdownBtn" class="text-forest-500 hover:text-forest-900 p-0.5" title="Luk">
+                  <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                </button>
               </div>
             </div>
             <div id="consortiumFilterList" class="max-h-60 overflow-y-auto divide-y divide-forest-100"></div>
@@ -165,19 +179,23 @@
 
         <!-- REVIR / OMRÅDE MULTI-VÆLGER -->
         <div id="revirFilterWrapper" class="relative">
-          <button id="revirFilterBtn" type="button" class="flex items-center gap-1.5 bg-forest-800/90 border border-forest-700 rounded-xl px-2 sm:px-2.5 py-1.5 text-white text-xs sm:text-sm font-semibold focus:outline-none truncate max-w-[115px] sm:max-w-[185px] cursor-pointer" title="Klik jagtområder til og fra">
+          <button id="revirFilterBtn" type="button" class="flex items-center gap-1 bg-forest-800/90 border border-forest-700 rounded-xl px-2 sm:px-2.5 py-1.5 text-white text-xs sm:text-sm font-semibold focus:outline-none truncate max-w-[92px] sm:max-w-[185px] cursor-pointer" title="Klik jagtområder til og fra">
             <i data-lucide="map-pin" class="w-3.5 h-3.5 text-emerald-400 shrink-0"></i>
             <span id="revirFilterLabel" class="truncate">Områder</span>
             <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-forest-300 shrink-0"></i>
           </button>
           <!-- Multi-Revir Dropdown -->
-          <div id="revirFilterDropdown" class="hidden absolute left-0 mt-1.5 w-72 bg-white text-forest-900 rounded-2xl shadow-2xl border border-forest-200 z-50 overflow-hidden">
+          <div id="revirFilterDropdown" class="hidden fixed sm:absolute left-2 sm:left-0 right-2 sm:right-auto top-15 sm:top-auto sm:mt-1.5 w-auto sm:w-72 bg-white text-forest-900 rounded-2xl shadow-2xl border border-forest-200 z-50 overflow-hidden">
             <div class="px-3.5 py-2.5 bg-forest-50 border-b border-forest-100 flex items-center justify-between">
               <span class="text-[11px] font-bold uppercase tracking-wider text-forest-800">Vis jagtområder</span>
-              <div class="flex items-center gap-2">
+              <div class="flex items-center gap-2.5">
                 <button type="button" id="selectAllRevirsBtn" class="text-[11px] font-semibold text-amberhunt-600 hover:underline">Alle</button>
                 <span class="text-forest-300">|</span>
                 <button type="button" id="clearAllRevirsBtn" class="text-[11px] font-semibold text-forest-600 hover:underline">Ingen</button>
+                <span class="text-forest-300">|</span>
+                <button type="button" id="closeRevirDropdownBtn" class="text-forest-500 hover:text-forest-900 p-0.5" title="Luk">
+                  <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                </button>
               </div>
             </div>
             <div id="revirFilterList" class="max-h-60 overflow-y-auto divide-y divide-forest-100"></div>
@@ -186,7 +204,7 @@
       </div>
 
       <!-- Center & Right: Active User / Role Switcher & Primary Tabs -->
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <div class="flex items-center gap-1 sm:gap-2 shrink-0">
         <!-- Active User / Permission Simulator -->
         <div class="hidden md:flex items-center gap-1.5 bg-forest-950/60 border border-forest-700/80 rounded-xl px-2.5 py-1.5">
           <span class="text-[11px] text-forest-100/70">Bruger:</span>
@@ -196,18 +214,18 @@
         </div>
 
         <!-- Mobile Active User Toggle -->
-        <button id="mobileRoleToggle" class="md:hidden flex items-center gap-1 bg-forest-800 border border-forest-700 rounded-xl px-2 py-1.5 text-[11px] font-medium max-w-[85px] truncate">
+        <button id="mobileRoleToggle" class="md:hidden flex items-center gap-1 bg-forest-800 border border-forest-700 rounded-xl px-1.5 py-1.5 text-[11px] font-medium max-w-[68px] truncate">
           <span id="mobileRoleDot" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
           <span id="mobileRoleLabel" class="truncate">Dig</span>
         </button>
 
-        <!-- Primary Tabs (Map / Journal / Access) -->
+        <!-- Primary Tabs (Map / Journal / Access - tryk igen på aktiv fane for at vende tilbage til kortet) -->
         <nav class="flex items-center bg-forest-950/60 p-1 rounded-xl border border-forest-800">
-          <button data-tab="map" class="tab-btn active-tab flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-forest-700 text-white shadow">
+          <button data-tab="map" class="tab-btn active-tab flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-forest-700 text-white shadow" title="Vis kort">
             <i data-lucide="map" class="w-4 h-4"></i>
             <span class="hidden sm:inline">Kort</span>
           </button>
-          <button data-tab="journal" class="tab-btn flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-forest-100/80 hover:text-white">
+          <button data-tab="journal" class="tab-btn flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-forest-100/80 hover:text-white" title="Åbn/luk jagtjournal">
             <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M8 3c0 2.5 1.5 4.5 3 5.5M16 3c0 2.5-1.5 4.5-3 5.5"/>
               <path d="M6 5c1 1.5 2.5 2 3.5 2M18 5c-1 1.5-2.5 2-3.5 2"/>
@@ -217,7 +235,7 @@
             <span class="hidden sm:inline">Journal</span>
             <span id="journalCountBadge" class="ml-0.5 px-1.5 py-0.2 text-[10px] rounded-full bg-amberhunt-600 text-white font-bold">0</span>
           </button>
-          <button data-tab="members" class="tab-btn flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-forest-100/80 hover:text-white">
+          <button data-tab="members" class="tab-btn flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-forest-100/80 hover:text-white" title="Åbn/luk konsortier & deling">
             <i data-lucide="users" class="w-4 h-4"></i>
             <span class="hidden sm:inline">Konsortier & Deling</span>
           </button>
@@ -234,22 +252,31 @@
   </div>
 
   <!-- MAIN WORKSPACE -->
-  <main class="flex-1 flex overflow-hidden relative">
+  <main class="flex-1 flex overflow-hidden relative min-h-0">
 
     <!-- MOBILE BACKDROP WHEN WEATHER SIDEBAR IS OPEN -->
-    <div id="mobileSidebarBackdrop" class="hidden fixed top-16 inset-x-0 bottom-0 bg-forest-950/75 backdrop-blur-xs z-30 lg:hidden"></div>
+    <div id="mobileSidebarBackdrop" class="hidden fixed inset-0 bg-forest-950/75 backdrop-blur-xs z-40 lg:hidden"></div>
 
     <!-- LEFT SIDEBAR (Weather, Sun & Layer Filters) -->
-    <aside id="leftSidebar" class="w-full sm:w-80 bg-gradient-to-b from-forest-900 via-forest-800 to-white border-r border-forest-100 flex flex-col shrink-0 z-40 overflow-y-auto transition-transform duration-200 fixed top-16 bottom-0 left-0 lg:static -translate-x-full lg:translate-x-0 shadow-2xl lg:shadow-none pt-14 lg:pt-0">
+    <aside id="leftSidebar" class="w-full sm:w-80 bg-white border-r border-forest-100 flex flex-col shrink-0 z-50 overflow-y-auto transition-transform duration-200 fixed inset-y-0 left-0 lg:static -translate-x-full lg:translate-x-0 shadow-2xl lg:shadow-none">
+
+      <!-- TOP LEFT CLOSE BAR ABOVE WEATHER -->
+      <div class="lg:hidden px-4 py-2 bg-forest-950 border-b border-forest-800 flex items-center justify-between">
+        <button id="closeSidebarBtn" type="button" class="px-2.5 py-1 rounded-lg bg-amberhunt-600 hover:bg-amberhunt-500 text-white text-xs font-bold flex items-center gap-1.5 shadow transition" title="Luk Vejr & Lag">
+          <i data-lucide="x" class="w-3.5 h-3.5"></i>
+          <span>Luk</span>
+        </button>
+        <span class="text-[11px] font-semibold text-forest-100/75">Vejr & Kortlag</span>
+      </div>
 
       <!-- WEATHER & SUN WIDGET -->
-      <section class="p-4 pt-4 sm:p-5 sm:pt-5 border-b border-forest-100 bg-gradient-to-br from-forest-900 to-forest-800 text-white">
+      <section class="p-4 sm:p-5 border-b border-forest-100 bg-gradient-to-br from-forest-900 to-forest-800 text-white">
         <div class="flex items-center justify-between gap-2 mb-3">
           <div class="flex items-center gap-1.5">
             <i data-lucide="cloud-sun" class="w-4 h-4 text-amberhunt-500"></i>
             <h2 class="text-xs font-bold uppercase tracking-wider text-forest-100">Vejr & Skydetid</h2>
           </div>
-          <span id="weatherLocationTag" class="text-[11px] bg-forest-950/60 px-2.5 py-0.5 rounded-full text-forest-100/90 truncate max-w-[140px] sm:max-w-[150px]">Gribskov Nord</span>
+          <span id="weatherLocationTag" class="text-[11px] bg-forest-950/60 px-2.5 py-0.5 rounded-full text-forest-100/90 truncate max-w-[130px] sm:max-w-[150px]">Gribskov Nord</span>
         </div>
 
         <!-- Temp & Wind -->
@@ -391,80 +418,16 @@
     </aside>
 
     <!-- CENTER VIEW CONTAINER -->
-    <div class="flex-1 flex flex-col relative overflow-hidden bg-forest-50">
+    <div class="flex-1 flex flex-col relative overflow-hidden bg-forest-50 min-h-0">
 
       <!-- VIEW 1: INTERACTIVE MAP -->
-      <div id="view-map" class="tab-view flex-1 relative w-full h-full">
-        <div id="map" class="w-full h-full bg-forest-950"></div>
+      <div id="view-map" class="tab-view flex-1 flex flex-col relative w-full h-full min-h-0">
 
-        <!-- Top-Left Controls -->
-        <div id="mapTopLeftControls" class="absolute top-3 left-3 z-50 flex flex-col sm:flex-row items-stretch sm:items-start gap-2 max-w-[calc(100vw-110px)] sm:max-w-md">
-          <button id="toggleSidebarBtn" type="button" class="lg:hidden bg-forest-900 hover:bg-forest-800 text-white px-3.5 py-2.5 rounded-xl shadow-xl border border-forest-700 flex items-center justify-center gap-2 text-xs font-bold shrink-0 transition">
-            <i id="toggleSidebarIcon" data-lucide="sliders-horizontal" class="w-4 h-4 text-amberhunt-500"></i>
-            <span id="toggleSidebarLabel">Vejr & Lag</span>
-          </button>
-
-          <!-- Place Search Box -->
-          <div id="placeSearchWrapper" class="relative flex-1 min-w-[200px] sm:min-w-[270px]">
-            <div class="bg-white rounded-xl shadow-xl border-2 border-forest-800/20 flex items-center px-3 py-2 gap-2">
-              <i data-lucide="search" class="w-4 h-4 text-forest-700 shrink-0"></i>
-              <input type="text" id="placeSearchInput" placeholder="Søg by eller sted (f.eks. Esbjerg)..." class="w-full text-xs sm:text-sm bg-white text-forest-950 font-medium placeholder-forest-600/75 focus:outline-none">
-              <button type="button" id="clearPlaceSearchBtn" class="hidden text-forest-600 hover:text-forest-950">
-                <i data-lucide="x" class="w-4 h-4"></i>
-              </button>
-            </div>
-            <div id="placeSearchResults" class="hidden mt-1.5 bg-white rounded-xl shadow-2xl border-2 border-forest-200 overflow-hidden divide-y divide-forest-100 max-h-60 overflow-y-auto relative z-50"></div>
-          </div>
-        </div>
-
-        <!-- Top-Right Compass Rose -->
-        <div id="mapCompassWidget" class="absolute top-3 right-3 z-20 flex flex-col items-end gap-2.5">
-          <div class="w-16 h-16 rounded-full bg-white shadow-xl border-2 border-forest-800 flex items-center justify-center relative select-none" title="Verdenshjørner: Nord, Syd, Øst, Vest">
-            <span class="absolute top-0.5 text-[11px] font-extrabold text-rose-600 leading-none">N</span>
-            <span class="absolute bottom-0.5 text-[10px] font-bold text-forest-900 leading-none">S</span>
-            <span class="absolute right-1 text-[10px] font-bold text-forest-900 leading-none">Ø</span>
-            <span class="absolute left-1 text-[10px] font-bold text-forest-900 leading-none">V</span>
-            <svg class="w-8 h-8" viewBox="0 0 32 32">
-              <polygon points="16,3 19,16 13,16" fill="#e11d48" />
-              <polygon points="16,29 19,16 13,16" fill="#1B3626" />
-              <polygon points="29,16 16,13 16,19" fill="#4D7C63" />
-              <polygon points="3,16 16,13 16,19" fill="#4D7C63" />
-              <circle cx="16" cy="16" r="2.2" fill="#ffffff" stroke="#1B3626" stroke-width="1.2"/>
-            </svg>
-          </div>
-        </div>
-
-        <!-- Active Drawing Banner -->
-        <div id="drawingBanner" class="hidden absolute top-20 left-1/2 -translate-x-1/2 z-20 bg-forest-950/95 text-white px-4 py-2.5 rounded-2xl shadow-2xl border border-pink-500 flex flex-wrap items-center justify-center gap-2.5 max-w-[94vw]">
-          <div class="flex items-center gap-2 text-xs sm:text-sm font-medium">
-            <span class="w-2.5 h-2.5 rounded-full bg-pink-500 animate-ping"></span>
-            <span id="drawingInstruction">Klik på kortet for at placere punkt</span>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <button id="undoPointBtn" class="hidden px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold transition flex items-center gap-1" title="Fortryd sidste punkt (Backspace / Ctrl+Z)">
-              <i data-lucide="undo-2" class="w-3.5 h-3.5"></i>
-              Fortryd punkt
-            </button>
-            <button id="finishDrawingBtn" class="hidden px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
-              Færdig (<span id="drawPointCount">0</span>)
-            </button>
-            <button id="saveAreaEditBtn" class="hidden px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
-              Gem område
-            </button>
-            <button id="savePathEditBtn" class="hidden px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
-              Gem sti
-            </button>
-            <button id="cancelDrawingBtn" class="px-2.5 py-1 rounded-lg bg-forest-800 hover:bg-forest-700 text-forest-100 text-xs font-semibold transition">
-              Annuller
-            </button>
-          </div>
-        </div>
-
-        <!-- Bottom Center Floating Drawing Toolbar -->
-        <div id="mapToolbar" class="admin-only absolute bottom-5 left-1/2 -translate-x-1/2 z-20 bg-white/95 backdrop-blur-md px-2.5 py-2 rounded-2xl shadow-2xl border border-forest-200 flex items-center gap-1.5 sm:gap-2 max-w-[95vw] overflow-x-auto">
-          <button data-tool="tower" class="tool-btn flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-forest-900 hover:bg-forest-100 transition shrink-0">
-            <span class="w-6 h-6 rounded-lg bg-amberhunt-600 text-white flex items-center justify-center">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <!-- TOP DRAWING & PLACEMENT ACTION BAR (Always visible at top on mobile & desktop) -->
+        <div id="mapToolbar" class="admin-only bg-forest-900 px-2 sm:px-4 py-1.5 sm:py-2 border-b border-forest-800 shadow-sm z-30 shrink-0 flex items-center justify-start sm:justify-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar">
+          <button data-tool="tower" class="tool-btn flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl text-xs font-bold text-white bg-forest-800/90 hover:bg-forest-700 active:scale-95 border border-forest-700 transition shrink-0">
+            <span class="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-amberhunt-600 text-white flex items-center justify-center shrink-0">
+              <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M7 4h10l-1 5H8L7 4z"/>
                 <path d="M8 9l-2 12M16 9l2 12M7.2 14h9.6M6.5 18h11"/>
               </svg>
@@ -472,26 +435,78 @@
             <span>+ Jagttårn</span>
           </button>
 
-          <button data-tool="camera" class="tool-btn flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-forest-900 hover:bg-forest-100 transition shrink-0">
-            <span class="w-6 h-6 rounded-lg bg-sky-600 text-white flex items-center justify-center">
+          <button data-tool="camera" class="tool-btn flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl text-xs font-bold text-white bg-forest-800/90 hover:bg-forest-700 active:scale-95 border border-forest-700 transition shrink-0">
+            <span class="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-sky-600 text-white flex items-center justify-center shrink-0">
               <i data-lucide="camera" class="w-3.5 h-3.5"></i>
             </span>
             <span>+ Vildtkamera</span>
           </button>
 
-          <button data-tool="path" class="tool-btn flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-forest-900 hover:bg-forest-100 transition shrink-0">
-            <span class="w-6 h-6 rounded-lg bg-amber-500 text-white flex items-center justify-center">
+          <button data-tool="path" class="tool-btn flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl text-xs font-bold text-white bg-forest-800/90 hover:bg-forest-700 active:scale-95 border border-forest-700 transition shrink-0">
+            <span class="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-amber-500 text-white flex items-center justify-center shrink-0">
               <i data-lucide="route" class="w-3.5 h-3.5"></i>
             </span>
             <span>Tegn Sti</span>
           </button>
 
-          <button data-tool="area" class="tool-btn flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-forest-900 hover:bg-forest-100 transition shrink-0">
-            <span class="w-6 h-6 rounded-lg bg-pink-600 text-white flex items-center justify-center">
+          <button data-tool="area" class="tool-btn flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl text-xs font-bold text-white bg-forest-800/90 hover:bg-forest-700 active:scale-95 border border-forest-700 transition shrink-0">
+            <span class="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-pink-600 text-white flex items-center justify-center shrink-0">
               <i data-lucide="pentagon" class="w-3.5 h-3.5"></i>
             </span>
             <span>Oprids Område</span>
           </button>
+        </div>
+
+        <!-- MAP CANVAS WRAPPER -->
+        <div class="flex-1 relative w-full h-full min-h-0">
+          <div id="map" class="w-full h-full bg-forest-950"></div>
+
+          <!-- Top-Left Controls -->
+          <div id="mapTopLeftControls" class="absolute top-2.5 left-2.5 sm:top-3 sm:left-3 z-30 flex flex-col sm:flex-row items-stretch sm:items-start gap-2 max-w-[calc(100vw-88px)] sm:max-w-md">
+            <button id="toggleSidebarBtn" type="button" class="lg:hidden bg-forest-900 hover:bg-forest-800 text-white px-3 py-2 rounded-xl shadow-xl border border-forest-700 flex items-center justify-center gap-2 text-xs font-bold shrink-0 transition">
+              <i id="toggleSidebarIcon" data-lucide="sliders-horizontal" class="w-4 h-4 text-amberhunt-500"></i>
+              <span id="toggleSidebarLabel">Vejr & Lag</span>
+            </button>
+
+            <!-- Place Search Box -->
+            <div id="placeSearchWrapper" class="relative flex-1 min-w-[180px] sm:min-w-[270px]">
+              <div class="bg-white rounded-xl shadow-xl border-2 border-forest-800/20 flex items-center px-2.5 sm:px-3 py-1.5 sm:py-2 gap-2">
+                <i data-lucide="search" class="w-4 h-4 text-forest-700 shrink-0"></i>
+                <input type="text" id="placeSearchInput" placeholder="Søg by eller sted..." class="w-full text-xs sm:text-sm bg-white text-forest-950 font-medium placeholder-forest-600/75 focus:outline-none">
+                <button type="button" id="clearPlaceSearchBtn" class="hidden text-forest-600 hover:text-forest-950">
+                  <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+              </div>
+              <div id="placeSearchResults" class="hidden mt-1.5 bg-white rounded-xl shadow-2xl border-2 border-forest-200 overflow-hidden divide-y divide-forest-100 max-h-60 overflow-y-auto relative z-50"></div>
+            </div>
+          </div>
+
+          <!-- Top-Right Compass Rose -->
+          <div id="mapCompassWidget" class="absolute top-2.5 right-2.5 sm:top-3 sm:right-3 z-20 flex flex-col items-end gap-2.5">
+            <div class="w-13 h-13 sm:w-16 sm:h-16 rounded-full bg-white shadow-xl border-2 border-forest-800 flex items-center justify-center relative select-none" title="Verdenshjørner: Nord, Syd, Øst, Vest">
+              <span class="absolute top-0.5 text-[10px] sm:text-[11px] font-extrabold text-rose-600 leading-none">N</span>
+              <span class="absolute bottom-0.5 text-[9px] sm:text-[10px] font-bold text-forest-900 leading-none">S</span>
+              <span class="absolute right-1 text-[9px] sm:text-[10px] font-bold text-forest-900 leading-none">Ø</span>
+              <span class="absolute left-1 text-[9px] sm:text-[10px] font-bold text-forest-900 leading-none">V</span>
+              <svg class="w-7 h-7 sm:w-8 sm:h-8" viewBox="0 0 32 32">
+                <polygon points="16,3 19,16 13,16" fill="#e11d48" />
+                <polygon points="16,29 19,16 13,16" fill="#1B3626" />
+                <polygon points="29,16 16,13 16,19" fill="#4D7C63" />
+                <polygon points="3,16 16,13 16,19" fill="#4D7C63" />
+                <circle cx="16" cy="16" r="2.2" fill="#ffffff" stroke="#1B3626" stroke-width="1.2" />
+              </svg>
+            </div>
+          </div>
+
+          <!-- Active Drawing Instruction Banner -->
+          <div id="drawingBanner" class="hidden absolute top-24 sm:top-16 left-1/2 -translate-x-1/2 z-30 bg-forest-900/95 text-white px-3.5 py-2.5 rounded-2xl shadow-2xl border border-amberhunt-500/70 flex flex-wrap items-center justify-center gap-2 text-xs max-w-[94vw]">
+            <span id="drawingInstruction" class="font-semibold text-center">Klik på kortet...</span>
+            <button type="button" id="undoPointBtn" class="hidden px-2.5 py-1 rounded-lg bg-forest-700 hover:bg-forest-600 text-white font-semibold transition">Fortryd punkt</button>
+            <button type="button" id="finishDrawingBtn" class="hidden px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold transition">Færdig (<span id="drawPointCount">0</span>)</button>
+            <button type="button" id="saveAreaEditBtn" class="hidden px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold transition">Gem område</button>
+            <button type="button" id="savePathEditBtn" class="hidden px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold transition">Gem sti</button>
+            <button type="button" id="cancelDrawingBtn" class="px-2.5 py-1 rounded-lg bg-rose-700 hover:bg-rose-600 text-white font-semibold transition">Annuller</button>
+          </div>
         </div>
       </div>
 
@@ -500,7 +515,7 @@
         <div class="max-w-5xl mx-auto">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
             <div class="flex items-center gap-3">
-              <div class="w-11 h-11 rounded-2xl bg-rose-700 text-white flex items-center justify-center shadow">
+              <div class="w-11 h-11 rounded-2xl bg-rose-700 text-white flex items-center justify-center shadow shrink-0">
                 <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M8 3c0 2.5 1.5 4.5 3 5.5M16 3c0 2.5-1.5 4.5-3 5.5"/>
                   <path d="M6 5c1 1.5 2.5 2 3.5 2M18 5c-1 1.5-2.5 2-3.5 2"/>
@@ -508,9 +523,9 @@
                   <path d="M8.5 10.5h7l-1.2 6.5L12 20.5 9.7 17 8.5 10.5z"/>
                 </svg>
               </div>
-              <div>
-                <h2 class="text-xl sm:text-2xl font-bold text-forest-900">Jagtjournal & Observationer</h2>
-                <p id="journalConsortiumHeader" class="text-sm text-forest-700">Observationer for det aktive jagtkonsortie.</p>
+              <div class="min-w-0 flex-1">
+                <h2 class="text-lg sm:text-2xl font-bold text-forest-900">Jagtjournal & Observationer</h2>
+                <p id="journalConsortiumHeader" class="text-xs sm:text-sm text-forest-700">Observationer for det aktive jagtkonsortie.</p>
               </div>
             </div>
             <button id="openNewJournalModalBtn" class="admin-only inline-flex items-center justify-center gap-2 bg-forest-900 hover:bg-forest-800 text-white font-semibold px-4 py-2.5 rounded-xl shadow transition text-sm">
@@ -546,10 +561,10 @@
         <div class="max-w-4xl mx-auto space-y-6">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 class="text-xl sm:text-2xl font-bold text-forest-900">Konsortier, Medlemsadgang & Live-synkronisering</h2>
-              <p class="text-sm text-forest-700">Styr hvilke konsortier hvert medlem tilhører, og kobl en gratis sky-database på så alle i gruppen ser hinandens optegnelser live.</p>
+              <h2 class="text-lg sm:text-2xl font-bold text-forest-900">Konsortier, Medlemsadgang & Live-synkronisering</h2>
+              <p class="text-xs sm:text-sm text-forest-700">Styr hvilke konsortier hvert medlem tilhører, og kobl en gratis sky-database på så alle i gruppen ser hinandens optegnelser live.</p>
             </div>
-            <button id="copyShareLinkBtn" class="inline-flex items-center gap-2 bg-earth-700 hover:bg-earth-600 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl shadow transition shrink-0">
+            <button id="copyShareLinkBtn" class="inline-flex items-center justify-center gap-2 bg-earth-700 hover:bg-earth-600 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl shadow transition shrink-0">
               <i data-lucide="share-2" class="w-4 h-4"></i>
               Kopiér invitationslink
             </button>
@@ -1969,6 +1984,16 @@
       revirFilterDropdown.classList.toggle('hidden');
     });
 
+    document.getElementById('closeConsortiumDropdownBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      consortiumFilterDropdown.classList.add('hidden');
+    });
+
+    document.getElementById('closeRevirDropdownBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      revirFilterDropdown.classList.add('hidden');
+    });
+
     document.addEventListener('click', (e) => {
       if (!consortiumFilterWrapper.contains(e.target)) consortiumFilterDropdown.classList.add('hidden');
       if (!revirFilterWrapper.contains(e.target)) revirFilterDropdown.classList.add('hidden');
@@ -2778,7 +2803,19 @@
     });
     document.getElementById('switchBackAdminBtn').addEventListener('click', () => setActiveMember('u-1'));
 
-    function switchTab(tabName) {
+    let currentActiveTab = 'map';
+
+    function switchTab(tabName, allowToggleClose = false) {
+      // Close any open top dropdowns when switching tabs
+      consortiumFilterDropdown.classList.add('hidden');
+      revirFilterDropdown.classList.add('hidden');
+
+      // If user taps an already-open secondary tab (Journal / Konsortier & Deling), close it and return to Kort
+      if (allowToggleClose && tabName !== 'map' && currentActiveTab === tabName) {
+        tabName = 'map';
+      }
+
+      currentActiveTab = tabName;
       document.querySelectorAll('.tab-view').forEach(v => v.classList.add('hidden'));
       document.getElementById(`view-${tabName}`).classList.remove('hidden');
 
@@ -2792,56 +2829,42 @@
         }
       });
 
-      if (tabName === 'map') setTimeout(() => map.invalidateSize(), 60);
+      if (tabName === 'map') {
+        setTimeout(() => map.invalidateSize(), 60);
+      } else if (isMobileSidebarOpen) {
+        setMobileSidebar(false);
+      }
     }
 
-    document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+    window.switchTab = switchTab;
+
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab, true)));
 
     let isMobileSidebarOpen = false;
     const leftSidebarEl = document.getElementById('leftSidebar');
     const mobileSidebarBackdrop = document.getElementById('mobileSidebarBackdrop');
     const toggleSidebarBtn = document.getElementById('toggleSidebarBtn');
-    const toggleSidebarLabel = document.getElementById('toggleSidebarLabel');
-    const toggleSidebarIcon = document.getElementById('toggleSidebarIcon');
 
     function setMobileSidebar(open) {
-      isMobileSidebarOpen = open;
-      const searchWrapperEl = document.getElementById('placeSearchWrapper');
-      const compassEl = document.getElementById('mapCompassWidget');
-      const toolbarEl = document.getElementById('mapToolbar');
-
-      if (open) {
+      isMobileSidebarOpen = Boolean(open);
+      if (isMobileSidebarOpen) {
         leftSidebarEl.classList.remove('-translate-x-full');
         mobileSidebarBackdrop.classList.remove('hidden');
-        searchWrapperEl.classList.add('hidden');
-        compassEl.classList.add('hidden');
-        if (toolbarEl) toolbarEl.classList.add('opacity-0', 'pointer-events-none');
         placeSearchResults.classList.add('hidden');
-
-        toggleSidebarBtn.classList.remove('bg-forest-900', 'border-forest-700');
-        toggleSidebarBtn.classList.add('bg-amberhunt-600', 'border-amberhunt-500');
-        toggleSidebarLabel.textContent = 'Luk vejr';
-        toggleSidebarIcon.setAttribute('data-lucide', 'x');
-        toggleSidebarIcon.classList.remove('text-amberhunt-500');
-        toggleSidebarIcon.classList.add('text-white');
       } else {
         leftSidebarEl.classList.add('-translate-x-full');
         mobileSidebarBackdrop.classList.add('hidden');
-        searchWrapperEl.classList.remove('hidden');
-        compassEl.classList.remove('hidden');
-        if (toolbarEl) toolbarEl.classList.remove('opacity-0', 'pointer-events-none');
-
-        toggleSidebarBtn.classList.add('bg-forest-900', 'border-forest-700');
-        toggleSidebarBtn.classList.remove('bg-amberhunt-600', 'border-amberhunt-500');
-        toggleSidebarLabel.textContent = 'Vejr & Lag';
-        toggleSidebarIcon.setAttribute('data-lucide', 'sliders-horizontal');
-        toggleSidebarIcon.classList.add('text-amberhunt-500');
-        toggleSidebarIcon.classList.remove('text-white');
       }
-      lucide.createIcons();
     }
 
-    toggleSidebarBtn.addEventListener('click', () => setMobileSidebar(!isMobileSidebarOpen));
+    toggleSidebarBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setMobileSidebar(!isMobileSidebarOpen);
+    });
+    document.getElementById('closeSidebarBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      setMobileSidebar(false);
+    });
     mobileSidebarBackdrop.addEventListener('click', () => setMobileSidebar(false));
 
     function closeAllModals() {
