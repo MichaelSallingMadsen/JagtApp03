@@ -1102,16 +1102,23 @@
         } else {
           await setDoc(stateDocRef, appState);
         }
-onSnapshot(stateDocRef, (docSnap) => {
+ onSnapshot(stateDocRef, (docSnap) => {
           if (docSnap.exists()) {
             const rawDoc = docSnap.data();
             const parsedData = rawDoc.payload ? JSON.parse(rawDoc.payload) : rawDoc;
             const remoteData = normalizeState(parsedData);
             const prevMember = appState.activeMemberId;
             appState = remoteData;
-            if (prevMember && appState.members.some(m => m.id === prevMember)) {
+
+            // LÅS VED OPSTART: Hvis Admin-koden ikke er tastet, må brugeren aldrig være 'u-1'
+            if (!isAdminUnlocked && (!prevMember || prevMember === 'u-1')) {
+              const nonAdmin = appState.members.find(m => m.id !== 'u-1');
+              appState.activeMemberId = nonAdmin ? nonAdmin.id : 'guest';
+            } else if (prevMember && appState.members.some(m => m.id === prevMember)) {
               appState.activeMemberId = prevMember;
             }
+
+            if (!canCurrentUserEdit()) cancelDrawing();
             localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appState));
             renderAll();
           }
@@ -1587,7 +1594,11 @@ onSnapshot(stateDocRef, (docSnap) => {
       startDrawing('area');
     });
 
-    map.on('click', (e) => {
+   map.on('click', (e) => {
+      if (!canCurrentUserEdit()) {
+        cancelDrawing();
+        return;
+      }
       if (!activeTool || activeTool === 'edit_area' || activeTool === 'edit_path') return;
       const { lat, lng } = e.latlng;
 
@@ -2362,7 +2373,10 @@ onSnapshot(stateDocRef, (docSnap) => {
       });
     }
 
-    document.getElementById('activeMemberSwitcher').addEventListener('change', (e) => setActiveMember(e.target.value));
+document.getElementById('activeMemberSwitcher').addEventListener('change', (e) => {
+      setActiveMember(e.target.value);
+      e.target.value = appState.activeMemberId;
+    });
 
     window.zoomToSingleRevir = function(revirId) {
       if (!appState.visibleRevirIds.includes(revirId)) {
