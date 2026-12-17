@@ -2810,10 +2810,12 @@ document.getElementById('activeMemberSwitcher').addEventListener('change', (e) =
         window.syncInviteRevirCheckboxes();
       }
 
-      // Filtrér medlemslisten, så man kun ser medlemmer i det aktive/eget konsortie
-      const filteredMembers = activeConsId
-        ? appState.members.filter(m => m.role === 'admin' || (m.consortiumIds || []).includes(activeConsId))
-        : appState.members;
+      // Admin ser ALLE medlemmer på tværs af konsortier; andre ser kun medlemmer i deres eget aktive konsortie
+      const filteredMembers = isAdmin
+        ? appState.members
+        : (activeConsId
+            ? appState.members.filter(m => m.role === 'admin' || (m.consortiumIds || []).includes(activeConsId))
+            : appState.members);
 
       const container = document.getElementById('membersListContainer');
       document.getElementById('memberCountLabel').textContent = `${filteredMembers.length} medlemmer`;
@@ -2839,7 +2841,7 @@ document.getElementById('activeMemberSwitcher').addEventListener('change', (e) =
         }).join('');
 
         const availableRevirsForMember = appState.revirs.filter(r =>
-          (isAdminRow || memberConsortia.includes(r.consortiumId)) && (!activeConsId || r.consortiumId === activeConsId)
+          isAdmin ? (isAdminRow || memberConsortia.includes(r.consortiumId)) : ((isAdminRow || memberConsortia.includes(r.consortiumId)) && (!activeConsId || r.consortiumId === activeConsId))
         );
         const revirsBadgesHtml = availableRevirsForMember.map(r => {
           const hasExplicit = memberRevirs.includes(r.id);
