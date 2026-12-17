@@ -1087,7 +1087,7 @@
         currentUser = auth.currentUser;
         updateCloudBadge(true);
 
-        const stateDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'jagtkort_state');
+        const stateDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'jagtkort_state', 'delt');
         const snap = await getDoc(stateDocRef);
         if (snap.exists()) {
           appState = normalizeState(snap.data());
