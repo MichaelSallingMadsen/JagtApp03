@@ -3013,12 +3013,16 @@ onSnapshot(stateDocRef, (docSnap) => {
       showToast('Invitationslink kopieret til udklipsholder!', 'success');
     });
 
-   const isInvitedUser = window.location.search.includes('member=') || window.location.search.includes('invite=');
+    let isAdminUnlocked = false;
 
     function setActiveMember(memberId) {
-      if (isInvitedUser && memberId === 'u-1') {
-        showToast('Du er inviteret som medlem og kan ikke skifte til Admin.', 'error');
-        return;
+      if (memberId === 'u-1' && !isAdminUnlocked) {
+        const kode = prompt('Indtast Admin-kode for at redigere:');
+        if (kode !== '2026') {
+          showToast('Forkert kode – du har kun visningsadgang.', 'error');
+          return;
+        }
+        isAdminUnlocked = true;
       }
 
       appState.activeMemberId = memberId;
@@ -3039,7 +3043,6 @@ onSnapshot(stateDocRef, (docSnap) => {
         showToast(`Viser appen som ${member.name}`, 'info');
       }
     }
-
 
     function applyPermissionUI() {
       const isCanEdit = canCurrentUserEdit();
