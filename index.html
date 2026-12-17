@@ -1102,10 +1102,11 @@
         } else {
           await setDoc(stateDocRef, appState);
         }
-
-        onSnapshot(stateDocRef, (docSnap) => {
+onSnapshot(stateDocRef, (docSnap) => {
           if (docSnap.exists()) {
-            const remoteData = normalizeState(docSnap.data());
+            const rawDoc = docSnap.data();
+            const parsedData = rawDoc.payload ? JSON.parse(rawDoc.payload) : rawDoc;
+            const remoteData = normalizeState(parsedData);
             const prevMember = appState.activeMemberId;
             appState = remoteData;
             if (prevMember && appState.members.some(m => m.id === prevMember)) {
@@ -1144,7 +1145,10 @@
       if (db && currentUser) {
         try {
           const stateDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'jagtkort_state', 'delt');
-          await setDoc(stateDocRef, appState);
+          await setDoc(stateDocRef, { 
+            payload: JSON.stringify(appState),
+            updatedAt: Date.now()
+          });
         } catch (e) {
           console.warn('Kunne ikke skrive til Firestore:', e);
         }
