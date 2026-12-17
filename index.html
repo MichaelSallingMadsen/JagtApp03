@@ -1143,7 +1143,7 @@
 
       if (db && currentUser) {
         try {
-          const stateDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'jagtkort_state' 'delt');
+          const stateDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'jagtkort_state', 'delt');
           await setDoc(stateDocRef, appState);
         } catch (e) {
           console.warn('Kunne ikke skrive til Firestore:', e);
