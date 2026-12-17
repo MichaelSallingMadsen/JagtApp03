@@ -245,10 +245,10 @@
   </header>
 
   <!-- PERMISSION / CONSORTIUM CONTEXT BANNER -->
-  <div id="readOnlyBanner" class="hidden bg-earth-700 text-white text-xs py-1 px-4 flex items-center justify-center gap-2 z-20 shrink-0">
+   <div id="readOnlyBanner" class="hidden bg-earth-700 text-white text-xs py-1 px-4 flex items-center justify-center gap-2 z-20 shrink-0">
     <i data-lucide="eye" class="w-3.5 h-3.5 text-amberhunt-500"></i>
     <span id="readOnlyBannerText">Du ser konsortiet som <strong>Gæstejæger (Kun visning)</strong>. Tegneværktøjer er låst.</span>
-    <button id="switchBackAdminBtn" class="underline font-semibold ml-1 hover:text-amberhunt-500">Skift tilbage til Admin</button>
+    <button id="switchBackAdminBtn" class="hidden underline font-semibold ml-1 hover:text-amberhunt-500">Skift tilbage til Admin</button>
   </div>
 
   <!-- MAIN WORKSPACE -->
@@ -1135,6 +1135,12 @@ onSnapshot(stateDocRef, (docSnap) => {
     }
 
     async function persistState() {
+      // LÅS: Stopper skrivning til skyen, hvis brugeren ikke har redigeringsrettigheder
+      if (!canCurrentUserEdit()) {
+        console.warn('Blokeret: Brugeren har kun visningsadgang.');
+        return;
+      }
+
       try {
         localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appState));
       } catch (e) {
@@ -3007,7 +3013,14 @@ onSnapshot(stateDocRef, (docSnap) => {
       showToast('Invitationslink kopieret til udklipsholder!', 'success');
     });
 
+   const isInvitedUser = window.location.search.includes('member=') || window.location.search.includes('invite=');
+
     function setActiveMember(memberId) {
+      if (isInvitedUser && memberId === 'u-1') {
+        showToast('Du er inviteret som medlem og kan ikke skifte til Admin.', 'error');
+        return;
+      }
+
       appState.activeMemberId = memberId;
       const member = getActiveMember();
       if (!canCurrentUserEdit()) cancelDrawing();
@@ -3026,6 +3039,7 @@ onSnapshot(stateDocRef, (docSnap) => {
         showToast(`Viser appen som ${member.name}`, 'info');
       }
     }
+
 
     function applyPermissionUI() {
       const isCanEdit = canCurrentUserEdit();
